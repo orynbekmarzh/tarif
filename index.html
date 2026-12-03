@@ -15,6 +15,7 @@
   --text-dark: #4a2535;
   --text-muted: #8c5d72;
   --whatsapp: #25D366;
+  --kaspi-red: #f14635;
   --shadow: 0 8px 24px rgba(240, 101, 149, 0.14);
 }
 
@@ -211,8 +212,17 @@ h3 { color: var(--pink-accent); margin-bottom: 10px; font-size: 16px; }
   min-height: 42px;
 }
 .btn:hover { background: var(--pink-accent); }
+.btn-kaspi {
+  background: var(--kaspi-red);
+  color: white;
+  width: 100%;
+  box-shadow: 0 4px 12px rgba(241, 70, 53, 0.28);
+}
+.btn-kaspi:hover { background: #d93829; }
 .btn-gsheet { background: #2b8a3e; color: white; }
 .btn-gsheet:hover { background: #237032; }
+.btn-import { background: #e6fcf5; color: #087f5b; border: 1.5px solid #38d9a9; }
+.btn-import:hover { background: #c3fae8; }
 .btn-wa { background: var(--whatsapp); color: white; font-size: 13.5px; padding: 10px 14px; }
 .btn-wa:hover { background: #1da851; }
 .btn-wa-full { background: var(--whatsapp); color: white; width: 100%; font-size: 16px; padding: 14px; min-height: 50px; }
@@ -336,10 +346,14 @@ input:focus, select:focus, textarea:focus {
   display: inline-block;
   padding: 4px 14px;
   border-radius: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+}
+.kaspi-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-/* Светло-розовый мягкий блок вместо тёмно-бордового */
 .ussd-box {
   background: #fff0f6;
   border: 2.5px solid var(--pink-soft);
@@ -613,8 +627,11 @@ th { background: var(--pink-light); color: var(--pink-accent); }
         <div class="kaspi-box">
           <div class="kaspi-step-title" id="c-kaspi-title">2. Алдымен Kaspi арқылы төлем жасаңыз:</div>
           <div class="kaspi-num">+7 747 918 09 64</div>
-          <div class="kaspi-owner" id="c-kaspi-owner">Алушы: Маржан</div><br>
-          <button class="btn btn-sm btn-outline" id="c-copy-btn" onclick="copyKaspi()">📋 Kaspi нөмірін көшіру</button>
+          <div class="kaspi-owner" id="c-kaspi-owner">Алушы: Маржан</div>
+          <div class="kaspi-btns">
+            <button class="btn btn-kaspi" id="c-open-kaspi-btn" onclick="copyAndOpenKaspi()">💳 Kaspi-де төлеу (нөмір көшіріледі)</button>
+            <button class="btn btn-sm btn-outline" id="c-copy-btn" onclick="copyKaspi()">📋 Тек Kaspi нөмірін көшіру</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -702,13 +719,15 @@ th { background: var(--pink-light); color: var(--pink-accent); }
   <!-- 4. КАБИНЕТ ДИЛЕРА -->
   <div id="dealer-view" class="hidden">
 
-    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ -->
+    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ (СИНХРОНИЗАЦИЯ + ИМПОРТ + СКАЧИВАНИЕ) -->
     <div class="gsheet-bar">
       <div class="gsheet-controls">
         <strong style="color:#2b8a3e; font-size:13.5px;" id="gs-title">📊 Google Таблица:</strong>
-        <input type="url" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:200px; background:white; border-color:#8ce99a; font-size:13.5px; padding:7px 10px;" onchange="saveGoogleSheetUrl(this.value)">
+        <input type="url" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:190px; background:white; border-color:#8ce99a; font-size:13.5px; padding:7px 10px;" onchange="saveGoogleSheetUrl(this.value)">
         <button class="btn btn-sm btn-gsheet" id="gs-sync-btn" onclick="syncAllToGoogleSheet()">☁️ Google Таблицаға қосу</button>
+        <button class="btn btn-sm btn-import" id="gs-import-btn" onclick="triggerGoogleSheetImport()">📤 Google Таблицадан импорттау</button>
         <button class="btn btn-sm btn-outline" id="gs-csv-btn" onclick="downloadGoogleSheetFile()">📥 Google Таблица жүктеу</button>
+        <input type="file" id="gs-import-file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleGoogleSheetImportFile(event)">
       </div>
       <span id="gs-status" style="font-size:12px; font-weight:700; color:#2b8a3e;"></span>
     </div>
@@ -954,6 +973,7 @@ const DEALER_LOGIN = 'marzhan_dealer';
 const DEALER_PASS = 'Pink2026!';
 
 const DEALER_WA = '77479180964';
+const KASPI_PHONE_RAW = '+77479180964';
 const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
 const STORAGE_KEY = 'marjan_tarif_db_v2';
 const GSHEET_URL_KEY = 'marjan_tarif_gsheet_url';
@@ -971,17 +991,21 @@ const I18N = {
 
     gsTitle: '📊 Google Таблица:',
     gsSyncBtn: '☁️ Google Таблицаға қосу',
+    gsImportBtn: '📤 Google Таблицадан импорттау',
     gsCsvBtn: '📥 Google Таблица жүктеу',
     gsSavedUrl: 'Google Таблица сілтемесі сақталды!',
     gsNeedUrl: 'Алдымен Google Apps Script сілтемесін енгізіңіз немесе жүктеу батырмасын басыңыз.',
     gsSyncedOk: 'Google Таблицаға жіберілді!',
+    gsImportedOk: 'Google Таблицадан сәтті импортталды:',
+    gsImportEmpty: 'Файлдан жазбалар табылмады. Google Таблицаны CSV (.csv) форматта жүктеп таңдаңыз.',
 
     cBadge: '🟢 Орындар 24/7 бар',
     cTitle: 'Отбасылық тарифке қосылу',
     cLblOp: '1. Операторды таңдаңыз:',
     cKaspiTitle: '2. Алдымен Kaspi арқылы төлем жасаңыз:',
     cKaspiOwner: 'Алушы: Маржан',
-    cCopyBtn: '📋 Kaspi нөмірін көшіру',
+    cOpenKaspiBtn: '💳 Kaspi-де төлеу (нөмір көшіріледі)',
+    cCopyBtn: '📋 Тек Kaspi нөмірін көшіру',
     cLblPhone: '3. Қосылатын нөміріңізді жазыңыз:',
     cPhonePh: '+7 7__ ___ __ __',
     cLblSender: '4. Атыңызды жазыңыз:',
@@ -1076,6 +1100,7 @@ const I18N = {
     noData: 'Деректер жоқ',
 
     toastCopied: 'Kaspi нөмірі көшірілді: +7 747 918 09 64',
+    toastKaspiOpening: 'Нөмір көшірілді! Kaspi қосымшасы ашылуда...',
     toastEnterPhone: 'Қосылатын нөміріңізді жазыңыз!',
     toastEnterSender: 'Атыңызды жазыңыз!',
     toastSaved: 'Сақталды!',
@@ -1095,17 +1120,21 @@ const I18N = {
 
     gsTitle: '📊 Google Таблица:',
     gsSyncBtn: '☁️ Добавить в Google Таблицу',
+    gsImportBtn: '📤 Импорт из Google Таблицы',
     gsCsvBtn: '📥 Скачать для Google Таблиц',
     gsSavedUrl: 'Ссылка Google Таблицы сохранена!',
     gsNeedUrl: 'Вставьте ссылку Google Apps Script или скачайте файл для Google Таблиц.',
     gsSyncedOk: 'Отправлено в Google Таблицу!',
+    gsImportedOk: 'Успешно импортировано из Google Таблицы:',
+    gsImportEmpty: 'Записи не найдены. Скачайте вашу Google Таблицу в формате CSV (.csv) и выберите её.',
 
     cBadge: '🟢 Места есть 24/7',
     cTitle: 'Подключение к семейному тарифу',
     cLblOp: '1. Выберите оператора:',
     cKaspiTitle: '2. Сначала сделайте оплату на Kaspi:',
     cKaspiOwner: 'Получатель: Маржан',
-    cCopyBtn: '📋 Скопировать номер Kaspi',
+    cOpenKaspiBtn: '💳 Оплатить в Kaspi (номер скопируется)',
+    cCopyBtn: '📋 Скопировать только номер Kaspi',
     cLblPhone: '3. Напишите номер для подключения:',
     cPhonePh: '+7 7__ ___ __ __',
     cLblSender: '4. Напишите ваше имя:',
@@ -1200,6 +1229,7 @@ const I18N = {
     noData: 'Нет данных',
 
     toastCopied: 'Номер Kaspi скопирован: +7 747 918 09 64',
+    toastKaspiOpening: 'Номер скопирован! Открываем приложение Kaspi...',
     toastEnterPhone: 'Напишите номер для подключения!',
     toastEnterSender: 'Напишите ваше имя!',
     toastSaved: 'Сохранено!',
@@ -1386,7 +1416,7 @@ let recordsDB = [
   { id: 3, date: isoToday(), op: 'Activ', phone: '+7 701 888 77 66', headLabel: 'Глава #1 (+7 701 100 00 01)', cost: 1667, revenue: 3500 }
 ];
 
-/* ========== СОХРАНЕНИЕ В ПАМЯТЬ И GOOGLE ТАБЛИЦУ ========== */
+/* ========== СОХРАНЕНИЕ В ПАМЯТЬ, СИНХРОНИЗАЦИЯ И ИМПОРТ GOOGLE ТАБЛИЦЫ ========== */
 function saveAllState() {
   try {
     const state = { headsDB, suppliersDB, partnersDB, remindersByDay, recordsDB };
@@ -1453,6 +1483,116 @@ function syncAllToGoogleSheet() {
   .catch(() => {});
 }
 
+function triggerGoogleSheetImport() {
+  document.getElementById('gs-import-file').click();
+}
+
+function parseCsvLine(line, delimiter) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function normalizeImportedDate(rawDate) {
+  if (!rawDate) return isoToday();
+  const clean = rawDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+  const dmy = clean.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  if (dmy) {
+    return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  }
+  return isoToday();
+}
+
+function normalizeImportedOp(rawOp) {
+  const low = (rawOp || '').toLowerCase();
+  if (low.includes('tele')) return 'Tele2';
+  if (low.includes('activ')) return 'Activ';
+  if (low.includes('altel')) return 'Altel';
+  if (low.includes('beeline')) return 'Beeline';
+  return rawOp || 'Tele2';
+}
+
+function handleGoogleSheetImportFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = (e.target.result || '').replace(/^\uFEFF/, '');
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (!lines.length) {
+      toast(t('gsImportEmpty'));
+      return;
+    }
+
+    const firstLine = lines[0];
+    const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',');
+    let importedCount = 0;
+
+    lines.forEach((line, idx) => {
+      const cols = parseCsvLine(line, delimiter);
+      if (cols.length < 3) return;
+
+      // Пропускаем строку заголовков
+      const joinedLow = cols.join(' ').toLowerCase();
+      if (idx === 0 && (joinedLow.includes('оператор') || joinedLow.includes('дата') || joinedLow.includes('күні') || joinedLow.includes('нөмір') || joinedLow.includes('номер'))) {
+        return;
+      }
+
+      const dateVal = normalizeImportedDate(cols[0]);
+      const opVal = normalizeImportedOp(cols[1]);
+      const phoneVal = cols[2] || '';
+      if (!phoneVal) return;
+
+      const headVal = cols[3] || 'Google Таблица (импорт)';
+      const costVal = Number(String(cols[4] || '0').replace(/[^\d.-]/g, '')) || 0;
+      const revVal = Number(String(cols[5] || '0').replace(/[^\d.-]/g, '')) || opsConfig[opVal]?.sellPrice || 0;
+
+      recordsDB.push({
+        id: Date.now() + idx + Math.random(),
+        date: dateVal,
+        op: opVal,
+        phone: phoneVal,
+        headLabel: headVal,
+        cost: costVal,
+        revenue: revVal
+      });
+      importedCount++;
+    });
+
+    event.target.value = '';
+    if (importedCount > 0) {
+      saveAllState();
+      clearDateFilter();
+      refreshActiveDealerTab();
+      document.getElementById('gs-status').innerText = `✅ ${t('gsImportedOk')} ${importedCount}`;
+      toast(`${t('gsImportedOk')} ${importedCount}`);
+    } else {
+      toast(t('gsImportEmpty'));
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
 function downloadGoogleSheetFile() {
   const headers = ['Дата', 'Оператор', 'Номер', 'Глава / Источник', 'Расход (₸)', 'Доход (₸)', 'Прибыль (₸)'];
   const rows = recordsDB.map(r => [
@@ -1482,7 +1622,7 @@ function toast(msg) {
   const el = document.getElementById('toast');
   el.innerText = msg;
   el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 3000);
+  setTimeout(() => el.style.display = 'none', 3200);
 }
 
 function openWhatsAppChat(text) {
@@ -1503,6 +1643,7 @@ function applyLanguageTexts() {
 
   document.getElementById('gs-title').innerText = t('gsTitle');
   document.getElementById('gs-sync-btn').innerText = t('gsSyncBtn');
+  document.getElementById('gs-import-btn').innerText = t('gsImportBtn');
   document.getElementById('gs-csv-btn').innerText = t('gsCsvBtn');
 
   document.getElementById('c-badge').innerText = t('cBadge');
@@ -1510,6 +1651,7 @@ function applyLanguageTexts() {
   document.getElementById('c-lbl-op').innerText = t('cLblOp');
   document.getElementById('c-kaspi-title').innerText = t('cKaspiTitle');
   document.getElementById('c-kaspi-owner').innerText = t('cKaspiOwner');
+  document.getElementById('c-open-kaspi-btn').innerText = t('cOpenKaspiBtn');
   document.getElementById('c-copy-btn').innerText = t('cCopyBtn');
   document.getElementById('c-lbl-phone').innerText = t('cLblPhone');
   document.getElementById('c-phone').placeholder = t('cPhonePh');
@@ -1689,11 +1831,30 @@ function renderClientTariff() {
   `;
 }
 
-function copyKaspi() {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText('+77479180964').catch(() => {});
+function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  } else {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    document.body.appendChild(tmp);
+    tmp.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(tmp);
   }
+}
+
+function copyKaspi() {
+  copyTextSafe(KASPI_PHONE_RAW);
   toast(t('toastCopied'));
+}
+
+function copyAndOpenKaspi() {
+  copyTextSafe(KASPI_PHONE_RAW);
+  toast(t('toastKaspiOpening'));
+  setTimeout(() => {
+    window.open('https://kaspi.kz/transfers', '_blank');
+  }, 450);
 }
 
 function renderClientStep2Content() {
