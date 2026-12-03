@@ -278,11 +278,59 @@ input:focus, select:focus, textarea:focus {
 #client-view .card { padding: 20px 16px; }
 #client-view h2 { font-size: 22px; line-height: 1.3; }
 #client-view label { font-size: 16.5px; font-weight: 800; color: var(--pink-accent); margin-bottom: 8px; }
-#client-view input { font-size: 18px; font-weight: 600; padding: 13px 14px; border-width: 2px; }
+#client-view input, #client-view select { font-size: 17.5px; font-weight: 600; padding: 12px 14px; border-width: 2px; }
 #client-view input::placeholder { font-size: 16px; font-weight: 400; color: #a87b8f; }
 #client-view .op-card { font-size: 16.5px; padding: 14px 8px; }
 #client-view .btn { font-size: 16.5px; padding: 14px 16px; min-height: 50px; }
-#client-view .btn-sm { font-size: 15px; padding: 10px 14px; min-height: 42px; }
+#client-view .btn-sm { font-size: 14.5px; padding: 9px 12px; min-height: 40px; }
+
+/* Компактный блок предварительной записи (если свой тариф ещё не закончился) */
+.prebook-wrap {
+  margin-top: 16px;
+  border-top: 1.5px dashed var(--pink-soft);
+  padding-top: 14px;
+}
+.prebook-toggle-btn {
+  width: 100%;
+  background: #fff9fc;
+  border: 1.5px solid var(--pink-soft);
+  color: var(--pink-accent);
+  border-radius: 13px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.prebook-toggle-btn:hover {
+  background: var(--pink-light);
+}
+.prebook-panel {
+  margin-top: 10px;
+  background: #fff9fc;
+  border: 1.5px solid var(--pink-soft);
+  border-radius: 14px;
+  padding: 14px;
+}
+.prebook-note {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+#client-view .prebook-panel label {
+  font-size: 14.5px;
+  margin-bottom: 5px;
+}
+#client-view .prebook-panel input,
+#client-view .prebook-panel select {
+  font-size: 15.5px;
+  padding: 10px 12px;
+}
 
 .tariff-box {
   background: var(--pink-light);
@@ -696,6 +744,33 @@ th { background: var(--pink-light); color: var(--pink-accent); }
         </div>
 
         <button class="btn" style="width: 100%; margin-top: 6px;" id="c-paid-btn" onclick="clientGoToUssd()">✅ Төледім, келесі қадамға өту</button>
+
+        <!-- КОМПАКТНАЯ ЗАПИСЬ, ЕСЛИ ТЕКУЩИЙ ТАРИФ ЕЩЁ НЕ ЗАКОНЧИЛСЯ (БЕЗ ОПЛАТЫ) -->
+        <div class="prebook-wrap">
+          <button type="button" class="prebook-toggle-btn" onclick="togglePrebookPanel()">
+            <span id="c-prebook-toggle-text">⏳ Өз тарифіңіз әлі бітпеді ме? Алдын ала жазылу</span>
+            <span id="c-prebook-arrow">▼</span>
+          </button>
+
+          <div id="c-prebook-panel" class="prebook-panel hidden">
+            <div class="prebook-note" id="c-prebook-note">
+              Төлем жасау қажет емес! Тарифіңіз бітетін күнді таңдаңыз — бітпес бұрын 1 күн бұрын еске саламыз.
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label id="c-prebook-day-lbl">Тариф аяқталатын күн (айдың күні):</label>
+              <select id="c-prebook-day"></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label id="c-prebook-phone-lbl">Нөміріңіз:</label>
+              <input type="tel" id="c-prebook-phone" placeholder="+7 7__ ___ __ __">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label id="c-prebook-name-lbl">Атыңыз:</label>
+              <input type="text" id="c-prebook-name" placeholder="Мысалы: Айдана">
+            </div>
+            <button type="button" class="btn btn-wa" style="width: 100%;" id="c-prebook-submit-btn" onclick="submitPrebookClient()">📲 Еске салуға жазылу (WhatsApp)</button>
+          </div>
+        </div>
       </div>
 
       <div id="c-step2" class="hidden">
@@ -809,14 +884,15 @@ th { background: var(--pink-light); color: var(--pink-accent); }
     <div id="tab-reminders" class="hidden">
       <div class="card">
         <h2 id="rem-title">🔔 Тарифтің аяқталуы туралы ай сайынғы еске салулар</h2>
+        <div id="rem-tomorrow-hint" style="font-size:13.5px; font-weight:700; color:var(--pink-accent); margin-bottom:10px;"></div>
         <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-          <div style="min-width:150px; flex:1;">
-            <label id="rem-lbl-day">Айдың күні (қосылған күн):</label>
+          <div style="min-width:170px; flex:1;">
+            <label id="rem-lbl-day">Тариф аяқталатын күн (ертеңгі күн):</label>
             <select id="rem-day-select" onchange="renderRemindersPage()"></select>
           </div>
           <div style="flex:2; min-width:220px;">
             <label id="rem-lbl-text">Еске салу мәтіні:</label>
-            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/</textarea>
+            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Ертең сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/</textarea>
           </div>
           <button class="btn btn-wa" id="rem-send-all-btn" onclick="sendAllRemindersForDay()">🚀 Барлығына жіберу</button>
         </div>
@@ -1026,7 +1102,7 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 <div id="toast"></div>
 
 <script>
-// Единственные логин и пароль для входа в кабинет дилера (не изменены)
+// Единственные логин и пароль для входа в кабинет дилера
 const DEALER_LOGIN = 'marzhan_dealer';
 const DEALER_PASS = 'Pink2026!';
 
@@ -1078,6 +1154,13 @@ const I18N = {
     cDoneBtn: '🚀 Дайын! WhatsApp-қа жіберу',
     cBackBtn: '← Артқа',
 
+    cPrebookToggle: '⏳ Өз тарифіңіз әлі бітпеді ме? Алдын ала жазылу',
+    cPrebookNote: 'Төлем жасау қажет емес! Тарифіңіз бітетін күнді таңдаңыз — бітпес бұрын 1 күн бұрын еске саламыз.',
+    cPrebookDayLbl: 'Тариф аяқталатын күн (айдың күні):',
+    cPrebookPhoneLbl: 'Нөміріңіз:',
+    cPrebookNameLbl: 'Атыңыз:',
+    cPrebookBtn: '📲 Еске салуға жазылу (WhatsApp)',
+
     pBadge: '🤝 Партнёр',
     pTitle: 'Партнёр беті',
     pLblName: 'Партнёрды таңдаңыз:',
@@ -1103,7 +1186,8 @@ const I18N = {
     calShowRange: 'Таңдалған кезең:',
 
     remTitle: '🔔 Тарифтің аяқталуы туралы ай сайынғы еске салулар',
-    remLblDay: 'Айдың күні (қосылған күн):',
+    remTomorrowHint: '💡 Бүгін {today}-күн — ертең ({tomorrow}-күн) тарифі аяқталатындарға бүгін алдын ала еске салыңыз:',
+    remLblDay: 'Тариф аяқталатын күн (ертеңгі күн):',
     remLblText: 'Еске салу мәтіні:',
     remSendAll: '🚀 Барлығына жіберу',
     remAddPhone: 'Осы күнге нөмір қосу:',
@@ -1112,6 +1196,7 @@ const I18N = {
     remDayUnit: '-күн',
     remEmpty: 'Бұл күнге нөмірлер жоқ.',
     remSendOne: '📲 WhatsApp жіберу',
+    remDefaultTpl: 'Сәлеметсіз бе! Ертең сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/',
 
     finTitle: '💰 Қаржы, шығын және әр нөмір есебі',
     finInc: 'Табыс (Доход)',
@@ -1142,7 +1227,6 @@ const I18N = {
     headPerSlot: '1 орын:',
     headCreatedLbl: 'Құрылған:',
     headFullBadge: 'ТОЛЫҚ',
-    headCarryBadge: 'ҚАЛДЫҚ ОРЫН БАР',
     freeSlot: 'Бос орын',
     addNumPh: '+7 7__... нөмір қосу',
     addBtn: 'Қосу',
@@ -1218,6 +1302,13 @@ const I18N = {
     cDoneBtn: '🚀 Готово! Отправить в WhatsApp',
     cBackBtn: '← Назад',
 
+    cPrebookToggle: '⏳ Ваш тариф ещё не закончился? Записаться заранее',
+    cPrebookNote: 'Оплата сейчас не нужна! Выберите число окончания вашего тарифа — мы напомним за 1 день до конца.',
+    cPrebookDayLbl: 'Число окончания тарифа (день месяца):',
+    cPrebookPhoneLbl: 'Ваш номер:',
+    cPrebookNameLbl: 'Ваше имя:',
+    cPrebookBtn: '📲 Записаться на напоминание (WhatsApp)',
+
     pBadge: '🤝 Партнёр',
     pTitle: 'Страница партнёра',
     pLblName: 'Выберите партнёра:',
@@ -1243,7 +1334,8 @@ const I18N = {
     calShowRange: 'Выбран период:',
 
     remTitle: '🔔 Ежемесячные напоминания об окончании тарифа',
-    remLblDay: 'Число месяца (дата подключения):',
+    remTomorrowHint: '💡 Сегодня {today}-число — напоминаем сегодня тем, у кого тариф заканчивается завтра ({tomorrow}-числа):',
+    remLblDay: 'Число окончания тарифа (завтрашний день):',
     remLblText: 'Текст напоминания:',
     remSendAll: '🚀 Отправить всем сразу',
     remAddPhone: 'Добавить номер в этот день:',
@@ -1252,6 +1344,7 @@ const I18N = {
     remDayUnit: '-число',
     remEmpty: 'На это число номеров нет.',
     remSendOne: '📲 Отправить WhatsApp',
+    remDefaultTpl: 'Здравствуйте! Завтра в 12:00 заканчивается ваш тариф. Хотите подключить тариф снова? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/',
 
     finTitle: '💰 Финансы, расходы и учёт каждого номера',
     finInc: 'Доход',
@@ -1282,7 +1375,6 @@ const I18N = {
     headPerSlot: '1 место:',
     headCreatedLbl: 'Создана:',
     headFullBadge: 'ЗАПОЛНЕНА',
-    headCarryBadge: 'ЕСТЬ ОСТАТОК МЕСТ',
     freeSlot: 'Свободное место',
     addNumPh: '+7 7__... добавить номер',
     addBtn: 'Добавить',
@@ -1331,9 +1423,11 @@ function isoToday() {
   return `${y}-${m}-${d}`;
 }
 
-function defaultReminderDay() {
-  const todayDay = new Date().getDate();
-  return todayDay > 1 ? todayDay - 1 : 3;
+// Будущий день (+1 день к сегодняшнему: если сегодня 4-е, вернёт 5-е)
+function tomorrowReminderDay() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.getDate();
 }
 
 function normalizePhoneKey(phone) {
@@ -1498,12 +1592,9 @@ let partnersDB = {
 let waitingQueue = { Tele2: [], Activ: [], Altel: [], Beeline: [] };
 
 let remindersByDay = {
-  3: [
-    { id: 101, phone: '+7 707 555 11 22', op: 'Tele2' },
-    { id: 102, phone: '+7 701 444 22 33', op: 'Activ' }
-  ],
-  4: [
-    { id: 103, phone: '+7 777 333 44 55', op: 'Beeline' }
+  5: [
+    { id: 101, phone: '+7 707 555 11 22', op: 'Tele2', name: '' },
+    { id: 102, phone: '+7 701 444 22 33', op: 'Activ', name: '' }
   ]
 };
 
@@ -1647,7 +1738,6 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
 
   ensureReminderFromDate(d, phone, op);
 
-  // 1. Ищем первую главу, созданную не позже даты подключения, где ещё есть свободные места
   const opHeads = headsDB[op] || [];
   for (let i = 0; i < opHeads.length; i++) {
     const h = opHeads[i];
@@ -1672,7 +1762,6 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
     }
   }
 
-  // 2. Если мест в главах нет — отправляем активному поставщику (Жанар и др.)
   const activeSupplier = suppliersDB.find(s => s.enabledOps && s.enabledOps[op]);
   if (activeSupplier) {
     const supPrice = Number(activeSupplier.opPrices[op] || opsConfig[op].defaultUnitCost);
@@ -1693,7 +1782,6 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
     return { duplicate: false, assigned: 'supplier', supplier: activeSupplier.name, record: rec };
   }
 
-  // 3. Если мест нет и поставщик отключен — ставим в очередь ожидания новой главы
   const waitId = Date.now() + Math.random();
   const waitInfo = `⏳ Күтуде / Ожидает главу` + (sourceTag ? ` (${sourceTag})` : '');
   const rec = {
@@ -1787,17 +1875,24 @@ function syncAllToGoogleSheet() {
   .catch(() => {});
 }
 
-function ensureReminderFromDate(dateStr, phone, op) {
-  const parts = String(dateStr || '').split('-');
-  const dayNum = parts.length === 3 ? Number(parts[2]) : new Date().getDate();
-  if (!dayNum || dayNum < 1 || dayNum > 31) return;
-  if (!remindersByDay[dayNum]) remindersByDay[dayNum] = [];
+function addReminderEntry(dayNum, phone, op, name) {
+  const d = Number(dayNum);
+  if (!d || d < 1 || d > 31) return;
+  if (!remindersByDay[d]) remindersByDay[d] = [];
 
   const pKey = normalizePhoneKey(phone);
-  const exists = remindersByDay[dayNum].some(r => normalizePhoneKey(r.phone) === pKey && r.op === op);
-  if (!exists) {
-    remindersByDay[dayNum].push({ id: Date.now() + Math.random(), phone, op });
+  const existing = remindersByDay[d].find(r => normalizePhoneKey(r.phone) === pKey && r.op === op);
+  if (existing) {
+    if (name && !existing.name) existing.name = name;
+  } else {
+    remindersByDay[d].push({ id: Date.now() + Math.random(), phone, op, name: name || '' });
   }
+}
+
+function ensureReminderFromDate(dateStr, phone, op, name) {
+  const parts = String(dateStr || '').split('-');
+  const dayNum = parts.length === 3 ? Number(parts[2]) : new Date().getDate();
+  addReminderEntry(dayNum, phone, op, name);
 }
 
 function distributeImportedRecord(rec) {
@@ -2087,6 +2182,15 @@ function applyLanguageTexts() {
   document.getElementById('c-done-btn').innerText = t('cDoneBtn');
   document.getElementById('c-back-btn').innerText = t('cBackBtn');
 
+  document.getElementById('c-prebook-toggle-text').innerText = t('cPrebookToggle');
+  document.getElementById('c-prebook-note').innerText = t('cPrebookNote');
+  document.getElementById('c-prebook-day-lbl').innerText = t('cPrebookDayLbl');
+  document.getElementById('c-prebook-phone-lbl').innerText = t('cPrebookPhoneLbl');
+  document.getElementById('c-prebook-phone').placeholder = t('cPhonePh');
+  document.getElementById('c-prebook-name-lbl').innerText = t('cPrebookNameLbl');
+  document.getElementById('c-prebook-name').placeholder = t('cSenderPh');
+  document.getElementById('c-prebook-submit-btn').innerText = t('cPrebookBtn');
+
   document.getElementById('p-badge').innerText = t('pBadge');
   document.getElementById('p-title').innerText = t('pTitle');
   document.getElementById('p-lbl-name').innerText = t('pLblName');
@@ -2111,6 +2215,7 @@ function applyLanguageTexts() {
   document.getElementById('rem-title').innerText = t('remTitle');
   document.getElementById('rem-lbl-day').innerText = t('remLblDay');
   document.getElementById('rem-lbl-text').innerText = t('remLblText');
+  document.getElementById('rem-template').value = t('remDefaultTpl');
   document.getElementById('rem-send-all-btn').innerText = t('remSendAll');
   document.getElementById('rem-lbl-add-phone').innerText = t('remAddPhone');
   document.getElementById('rem-lbl-add-op').innerText = t('remAddOp');
@@ -2159,6 +2264,7 @@ function applyLanguageTexts() {
   document.getElementById('st-inc-title').innerText = t('stIncTitle');
   document.getElementById('st-num-title').innerText = t('stNumTitle');
 
+  populateClientPrebookDays();
   renderClientTariff();
   if (!document.getElementById('c-step2').classList.contains('hidden')) {
     renderClientStep2Content();
@@ -2257,6 +2363,49 @@ function renderClientTariff() {
   `;
 }
 
+function populateClientPrebookDays() {
+  const sel = document.getElementById('c-prebook-day');
+  if (!sel) return;
+  const prev = sel.value || tomorrowReminderDay();
+  let html = '';
+  for (let d = 1; d <= 31; d++) {
+    html += `<option value="${d}">${d}${t('remDayUnit')}</option>`;
+  }
+  sel.innerHTML = html;
+  sel.value = prev;
+}
+
+function togglePrebookPanel() {
+  const panel = document.getElementById('c-prebook-panel');
+  const arrow = document.getElementById('c-prebook-arrow');
+  const isHidden = panel.classList.toggle('hidden');
+  arrow.innerText = isHidden ? '▼' : '▲';
+}
+
+function submitPrebookClient() {
+  const endDay = Number(document.getElementById('c-prebook-day').value);
+  const phone = document.getElementById('c-prebook-phone').value.trim();
+  const name = document.getElementById('c-prebook-name').value.trim();
+
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+  if (!name) { toast(t('toastEnterSender')); return; }
+
+  // Сохраняем в Напоминания именно на число окончания тарифа (напр., 25-е),
+  // чтобы 24-го числа дилер увидел его во вкладке Напоминания
+  addReminderEntry(endDay, phone, currentClientOp, name);
+  saveAllState();
+
+  const cfg = opsConfig[currentClientOp];
+  const tariffName = cfg[lang].title;
+  const msg = lang === 'kk'
+    ? `Сәлеметсіз бе! Маржан Тариф — алдын ала жазылу:\nТариф: ${tariffName}\nӨз тарифім бітетін күн: айдың ${endDay}-күні\nНөмір: ${phone}\nАты: ${name}`
+    : `Здравствуйте! Маржан Тариф — предварительная запись:\nТариф: ${tariffName}\nДата окончания текущего тарифа: ${endDay}-число\nНомер: ${phone}\nИмя: ${name}`;
+
+  document.getElementById('c-prebook-phone').value = '';
+  document.getElementById('c-prebook-name').value = '';
+  openWhatsAppChat(msg);
+}
+
 function copyTextSafe(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).catch(() => {});
@@ -2333,6 +2482,9 @@ function submitClientOrder() {
 
   if (res.duplicate) {
     toast(t('toastDuplicate'));
+  } else {
+    ensureReminderFromDate(today, phone, currentClientOp, sender);
+    saveAllState();
   }
 
   const msg = lang === 'kk'
@@ -2366,7 +2518,6 @@ function renderPartnerView() {
   const activeName = sel.value || names[0];
   const partner = partnersDB[activeName] || { items: [] };
 
-  // Считаем только номера за СЕГОДНЯ (каждый новый день автоматически с нуля)
   const countsToday = { Tele2: 0, Activ: 0, Altel: 0, Beeline: 0 };
   partner.items.forEach(it => {
     if (it.date === today && countsToday[it.op] !== undefined) {
@@ -2621,10 +2772,10 @@ function clearManualFinanceForm() {
   document.getElementById('m-rev').value = '';
 }
 
-/* ========== НАПОМИНАНИЯ ========== */
+/* ========== НАПОМИНАНИЯ (БУДУЩИЙ ДЕНЬ: СЕГОДНЯ 4-Е -> ПОКАЗЫВАЕМ 5-Е) ========== */
 function populateReminderDays() {
   const sel = document.getElementById('rem-day-select');
-  const prev = sel.value || defaultReminderDay();
+  const prev = sel.value || tomorrowReminderDay();
   let html = '';
   for (let d = 1; d <= 31; d++) {
     html += `<option value="${d}">${d}${t('remDayUnit')}</option>`;
@@ -2634,7 +2785,16 @@ function populateReminderDays() {
 }
 
 function renderRemindersPage() {
-  const day = Number(document.getElementById('rem-day-select').value || defaultReminderDay());
+  const todayNum = new Date().getDate();
+  const tomorrowNum = tomorrowReminderDay();
+  const hintEl = document.getElementById('rem-tomorrow-hint');
+  if (hintEl) {
+    hintEl.innerText = t('remTomorrowHint')
+      .replace('{today}', todayNum)
+      .replace('{tomorrow}', tomorrowNum);
+  }
+
+  const day = Number(document.getElementById('rem-day-select').value || tomorrowNum);
   const list = remindersByDay[day] || [];
   const box = document.getElementById('reminders-list');
 
@@ -2646,7 +2806,9 @@ function renderRemindersPage() {
   box.innerHTML = list.map(item => `
     <div class="rem-item-card">
       <div>
-        <strong>${item.phone}</strong> <span class="badge badge-warn">${item.op}</span>
+        <strong>${item.phone}</strong>
+        <span class="badge badge-warn">${item.op}</span>
+        ${item.name ? `<span class="badge badge-ok">👤 ${item.name}</span>` : ''}
       </div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-sm btn-wa" onclick="sendSingleReminder('${item.phone}')">${t('remSendOne')}</button>
@@ -2662,8 +2824,7 @@ function addManualReminder() {
   const op = document.getElementById('rem-add-op').value;
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
-  if (!remindersByDay[day]) remindersByDay[day] = [];
-  remindersByDay[day].push({ id: Date.now(), phone, op });
+  addReminderEntry(day, phone, op, '');
   saveAllState();
   document.getElementById('rem-add-phone').value = '';
   renderRemindersPage();
@@ -2692,26 +2853,21 @@ function sendAllRemindersForDay() {
 
 /* ========== ОПЕРАТОРЫ И УМНАЯ ФИЛЬТРАЦИЯ ГЛАВ ПО ДАТАМ ========== */
 function isHeadVisibleForSelectedFilter(h) {
-  // Если выбран режим "Все даты" — показываем все главы
   if (!filterFrom && !filterTo) return true;
 
   const targetDate = filterTo || filterFrom;
   const created = h.createdDate || '2000-01-01';
 
-  // Если глава создана ПОЗЖЕ выбранного дня (например, глава создана 4-го, а смотрим 2-е число) — скрываем
   if (targetDate && created > targetDate) return false;
 
   const isFull = h.members.length >= h.max;
   if (isFull) {
-    // Определяем дату последнего добавленного номера (дату заполнения главы)
     const memberDates = h.members.map(m => m.date).filter(Boolean).sort();
     const completionDate = memberDates.length ? memberDates[memberDates.length - 1] : created;
 
-    // Если глава полностью заполнилась ДО начала выбранного периода (например, заполнилась 3-го, а смотрим 4-е) — скрываем!
     if (filterFrom && completionDate < filterFrom) return false;
   }
 
-  // Если глава НЕ заполнена полностью (осталось хотя бы 1 место), она автоматически переходит на следующие дни и видна!
   return true;
 }
 
@@ -3171,6 +3327,7 @@ function renderStatsTab() {
 loadAllState();
 saveAllState();
 document.getElementById('m-date').value = isoToday();
+populateClientPrebookDays();
 populateReminderDays();
 applyLanguageTexts();
 </script>
