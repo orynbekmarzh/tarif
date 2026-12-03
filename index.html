@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PinkTariff — Напоминания, Календарь и Ручной Контроль</title>
+  <title>PinkTariff</title>
   <style>
     :root {
       --bg-main: #fff0f6;
@@ -51,6 +51,27 @@
     }
     .nav-btn:hover, .nav-btn.active { background: white; color: var(--pink-dark); }
     .auth-btn { background: #2b131d; color: #ffdeeb; border: none; }
+
+    /* Крошечная незаметная кнопка входа дилера в самом низу справа */
+    .tiny-dealer-btn {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(166, 30, 77, 0.16);
+      color: rgba(166, 30, 77, 0.45);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 90;
+    }
+    .tiny-dealer-btn:hover {
+      background: rgba(166, 30, 77, 0.35);
+      color: white;
+    }
 
     .lang-switch {
       display: inline-flex;
@@ -191,7 +212,6 @@
     }
     .ussd-code { font-size: 20px; font-weight: 900; color: #63e6be; margin: 6px 0; }
 
-    /* Карточка напоминания по каждому номеру */
     .rem-item-card {
       background: #fff9fc;
       border: 2px solid var(--pink-soft);
@@ -316,10 +336,11 @@
     .badge { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge-ok { background: #d3f9d8; color: #1b6e28; }
     .badge-warn { background: #fff3bf; color: #b07200; }
+    .err-msg { color: #c92a2a; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; min-height: 18px; }
 
     .hidden { display: none !important; }
     #toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--pink-dark); color: white;
+      position: fixed; bottom: 38px; right: 20px; background: var(--pink-dark); color: white;
       padding: 13px 18px; border-radius: 12px; box-shadow: var(--shadow); display: none; z-index: 999; max-width: 350px; font-size: 13px;
     }
   </style>
@@ -329,13 +350,13 @@
 <header>
   <div class="logo">💖 PinkTariff</div>
 
+  <!-- Для гостей/клиентов/делдалов только клиент и делдал; кабинет дилера скрыт -->
   <div class="nav-group" id="guest-nav">
     <button class="nav-btn active" id="nav-client" onclick="switchView('client-view', this)">🛍️ Клиент</button>
     <button class="nav-btn" id="nav-deldal" onclick="switchView('deldal-view', this)">🤝 Делдал</button>
-    <button class="nav-btn auth-btn" id="nav-auth" onclick="switchView('auth-view', this)">🔐 Дилер</button>
   </div>
 
-  <!-- Только 4 оператора: Tele2, Activ, Altel, Beeline + Напоминания + Поставщики + Делдалы + Статистика -->
+  <!-- Навигация внутри кабинета дилера после успешного входа -->
   <div class="nav-group hidden" id="dealer-nav">
     <button class="nav-btn active" data-tab="finance" onclick="openDealerTab('finance', this)">💰 Финансы</button>
     <button class="nav-btn" data-tab="reminders" onclick="openDealerTab('reminders', this)">🔔 Напоминания</button>
@@ -354,6 +375,9 @@
     <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">РУС</button>
   </div>
 </header>
+
+<!-- Маленькая неприметная кнопка в углу для открытия входа дилера -->
+<button class="tiny-dealer-btn" id="tiny-dealer-trigger" title="·" onclick="openAuthModal()">·</button>
 
 <div class="container">
 
@@ -447,26 +471,26 @@
     </div>
   </div>
 
-  <!-- 3. ВХОД ДИЛЕРА -->
+  <!-- 3. ВХОД ДИЛЕРА (БЕЗ ПОДСКАЗОК, ПУСТЫЕ ПОЛЯ, ПРОВЕРКА ПО ОДНОМУ ЛОГИНУ И ПАРОЛЮ) -->
   <div id="auth-view" class="hidden">
-    <div class="card" style="max-width: 420px; margin: 20px auto;">
-      <h2 id="auth-title">Дилер кабинетіне кіру</h2>
+    <div class="card" style="max-width: 400px; margin: 36px auto;">
+      <h2>Вход</h2>
       <div class="form-group">
         <label>Логин</label>
-        <input type="text" value="dealer_marzhan">
+        <input type="text" id="login-input" value="" autocomplete="off">
       </div>
       <div class="form-group">
-        <label id="auth-lbl-pass">Құпия сөз</label>
-        <input type="password" value="123456">
+        <label>Пароль</label>
+        <input type="password" id="pass-input" value="" autocomplete="off">
       </div>
-      <button class="btn" style="width:100%;" id="auth-btn" onclick="loginDealer()">Кіру</button>
+      <div class="err-msg" id="auth-err"></div>
+      <button class="btn" style="width:100%;" onclick="loginDealer()">Войти</button>
     </div>
   </div>
 
   <!-- 4. КАБИНЕТ ДИЛЕРА -->
   <div id="dealer-view" class="hidden">
 
-    <!-- ПАНЕЛЬ КАЛЕНДАРЯ И ПЕРИОДА -->
     <div class="calendar-bar">
       <div class="cal-field">
         <label>📅 Нажать/выбрать день:</label>
@@ -485,27 +509,22 @@
       <span id="cal-active-info" style="font-size:12px; font-weight:700; color:var(--pink-dark); margin-left:auto;"></span>
     </div>
 
-    <!-- ОТДЕЛЬНАЯ СТРАНИЦА: НАПОМИНАНИЯ ПО ЧИСЛУ МЕСЯЦА -->
+    <!-- НАПОМИНАНИЯ -->
     <div id="tab-reminders" class="hidden">
       <div class="card">
         <h2>🔔 Ежемесячные напоминания об окончании тарифа</h2>
-        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
-          Например, если сегодня 4-е число — по умолчанию выбрано <strong>3-е число</strong>. Выберите нужное число месяца (1–31), отправьте сообщение каждому номеру отдельно или всем сразу одной кнопкой, а уже подключивших/отправленных минусуйте кнопкой <strong>➖</strong>.
-        </p>
-
         <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
           <div style="min-width:160px;">
             <label>Число месяца (подключали):</label>
             <select id="rem-day-select" onchange="renderRemindersPage()"></select>
           </div>
           <div style="flex:1; min-width:220px;">
-            <label>Текст напоминания (можно менять вручную):</label>
-            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://pinktariff.kz</textarea>
+            <label>Текст напоминания:</label>
+            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/</textarea>
           </div>
-          <button class="btn btn-wa" onclick="sendAllRemindersForDay()">🚀 Отправить всем выбранным сразу</button>
+          <button class="btn btn-wa" onclick="sendAllRemindersForDay()">🚀 Отправить всем сразу</button>
         </div>
 
-        <!-- Ручное добавление номера в список напоминаний этого числа -->
         <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-light); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
           <div style="flex:1; min-width:170px;">
             <label>Добавить номер в этот день:</label>
@@ -583,7 +602,7 @@
       </div>
     </div>
 
-    <!-- ОПЕРАТОРЫ (Tele2, Activ, Altel, Beeline) -->
+    <!-- ОПЕРАТОРЫ -->
     <div id="tab-operator" class="hidden">
       <div class="card">
         <h2 id="op-heading">Оператор: Tele2</h2>
@@ -704,6 +723,10 @@
 <div id="toast"></div>
 
 <script>
+  // Единственные логин и пароль для входа в кабинет дилера (поменяйте на свои при необходимости)
+  const DEALER_LOGIN = 'marzhan_dealer';
+  const DEALER_PASS = 'Pink2026!';
+
   const DEALER_WA = '77479180964';
   const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
 
@@ -717,6 +740,7 @@
   }
 
   let lang = 'kk';
+  let isDealerAuthed = false;
   let currentClientOp = 'Tele2';
   let currentDeldalOp = 'Tele2';
   let currentDealerOp = 'Tele2';
@@ -755,7 +779,6 @@
     'Нұрлан': { prices: { Tele2: 2150, Activ: 2350, Altel: 2250, Beeline: 2550 }, items: [] }
   };
 
-  // Номера для ежемесячных напоминаний по числу месяца (1..31)
   let remindersByDay = {
     3: [
       { id: 101, phone: '+7 707 555 11 22', op: 'Tele2', note: 'Подключался 3 числа' },
@@ -932,7 +955,53 @@
     openWhatsAppChat(msg);
   }
 
-  // --- НАПОМИНАНИЯ ПО ЧИСЛУ МЕСЯЦА ---
+  // --- АВТОРИЗАЦИЯ ДИЛЕРА ПО ОДНОМУ ЛОГИНУ И ПАРОЛЮ ---
+  function openAuthModal() {
+    if (isDealerAuthed) {
+      showDealerPanel();
+      return;
+    }
+    document.getElementById('login-input').value = '';
+    document.getElementById('pass-input').value = '';
+    document.getElementById('auth-err').innerText = '';
+    switchView('auth-view', null);
+  }
+
+  function loginDealer() {
+    const loginVal = document.getElementById('login-input').value.trim();
+    const passVal = document.getElementById('pass-input').value;
+
+    if (loginVal !== DEALER_LOGIN || passVal !== DEALER_PASS) {
+      document.getElementById('auth-err').innerText = 'Неверный логин или пароль';
+      return;
+    }
+
+    isDealerAuthed = true;
+    document.getElementById('auth-err').innerText = '';
+    document.getElementById('login-input').value = '';
+    document.getElementById('pass-input').value = '';
+    showDealerPanel();
+  }
+
+  function showDealerPanel() {
+    if (!isDealerAuthed) return;
+    document.getElementById('guest-nav').classList.add('hidden');
+    document.getElementById('dealer-nav').classList.remove('hidden');
+    document.getElementById('tiny-dealer-trigger').classList.add('hidden');
+    ['client-view', 'deldal-view', 'auth-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('dealer-view').classList.remove('hidden');
+    refreshActiveDealerTab();
+  }
+
+  function logoutDealer() {
+    isDealerAuthed = false;
+    document.getElementById('dealer-nav').classList.add('hidden');
+    document.getElementById('guest-nav').classList.remove('hidden');
+    document.getElementById('tiny-dealer-trigger').classList.remove('hidden');
+    switchView('client-view', document.getElementById('nav-client'));
+  }
+
+  // --- НАПОМИНАНИЯ ---
   function initReminderDays() {
     const sel = document.getElementById('rem-day-select');
     let html = '';
@@ -969,7 +1038,7 @@
   function sendAllRemindersForDay() {
     const dayNum = parseInt(document.getElementById('rem-day-select').value) || 3;
     const list = remindersByDay[dayNum] || [];
-    if (!list.length) return toast('Нет номеров для отправки');
+    if (!list.length) return toast('Нет номеров');
     const baseText = document.getElementById('rem-template').value.trim();
     const lines = list.map((x, i) => `${i + 1}. ${x.phone} (${x.op})`).join('\n');
     const msg = `Напоминание (${dayNum} число):\n${lines}\n\n${baseText}`;
@@ -982,7 +1051,7 @@
     const wrap = document.getElementById('reminders-list');
 
     if (!list.length) {
-      wrap.innerHTML = `<div style="color:var(--text-muted); padding:14px;">За ${dayNum}-е число номеров в напоминаниях нет.</div>`;
+      wrap.innerHTML = `<div style="color:var(--text-muted); padding:14px;">За ${dayNum}-е число номеров нет.</div>`;
       return;
     }
 
@@ -1001,7 +1070,7 @@
     `).join('');
   }
 
-  // --- КАЛЕНДАРЬ И ФИЛЬТР ПЕРИОДА ---
+  // --- КАЛЕНДАРЬ И ПЕРИОД ---
   function initCalendarInputs() {
     const t = isoToday();
     document.getElementById('cal-day').value = t;
@@ -1039,13 +1108,13 @@
   function updateCalInfo() {
     filterFrom = document.getElementById('cal-from').value;
     filterTo = document.getElementById('cal-to').value;
-    let text = 'Показаны все даты';
+    let text = 'Все даты';
     if (filterFrom && filterTo) {
       text = filterFrom === filterTo ? `День: ${filterFrom}` : `Период: ${filterFrom} — ${filterTo}`;
     } else if (filterFrom) {
-      text = `С даты: ${filterFrom}`;
+      text = `С: ${filterFrom}`;
     } else if (filterTo) {
-      text = `По дату: ${filterTo}`;
+      text = `ПО: ${filterTo}`;
     }
     document.getElementById('cal-active-info').innerText = text;
   }
@@ -1058,22 +1127,8 @@
     return true;
   }
 
-  // --- ДИЛЕР ---
-  function loginDealer() {
-    document.getElementById('guest-nav').classList.add('hidden');
-    document.getElementById('dealer-nav').classList.remove('hidden');
-    ['client-view', 'deldal-view', 'auth-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    document.getElementById('dealer-view').classList.remove('hidden');
-    refreshActiveDealerTab();
-  }
-
-  function logoutDealer() {
-    document.getElementById('dealer-nav').classList.add('hidden');
-    document.getElementById('guest-nav').classList.remove('hidden');
-    switchView('client-view', document.getElementById('nav-client'));
-  }
-
   function openDealerTab(tab, btn) {
+    if (!isDealerAuthed) return;
     document.querySelectorAll('#dealer-nav .nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
@@ -1099,6 +1154,7 @@
   }
 
   function refreshActiveDealerTab() {
+    if (!isDealerAuthed) return;
     if (!document.getElementById('tab-finance').classList.contains('hidden')) renderFinance();
     if (!document.getElementById('tab-reminders').classList.contains('hidden')) renderRemindersPage();
     if (!document.getElementById('tab-operator').classList.contains('hidden')) renderOperatorPage();
