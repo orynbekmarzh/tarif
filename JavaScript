@@ -1,0 +1,18 @@
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Дата', 'Оператор', 'Номер', 'Глава / Источник', 'Расход (₸)', 'Доход (₸)', 'Прибыль (₸)']);
+  }
+  if (data.action === 'add_record' && data.record) {
+    var r = data.record;
+    sheet.appendRow([r.date, r.op, r.phone, r.headLabel, r.cost, r.revenue, Number(r.revenue) - Number(r.cost)]);
+  } else if (data.action === 'sync_all' && data.records) {
+    sheet.clear();
+    sheet.appendRow(['Дата', 'Оператор', 'Номер', 'Глава / Источник', 'Расход (₸)', 'Доход (₸)', 'Прибыль (₸)']);
+    data.records.forEach(function(r) {
+      sheet.appendRow([r.date, r.op, r.phone, r.headLabel, r.cost, r.revenue, Number(r.revenue) - Number(r.cost)]);
+    });
+  }
+  return ContentService.createTextOutput('OK');
+}
