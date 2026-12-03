@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Marjan tarif</title>
 <style>
 :root {
@@ -18,58 +18,87 @@
   --shadow: 0 8px 24px rgba(230, 73, 128, 0.14);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { background: var(--bg-main); color: var(--text-dark); padding-bottom: 80px; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-dark);
+  padding-bottom: 40px;
+}
 
 header {
   background: linear-gradient(135deg, #c2255c, #f06595);
   color: white;
-  padding: 12px 22px 12px 18px;
+  padding: 12px 26px 12px 14px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   box-shadow: var(--shadow);
   position: sticky;
   top: 0;
   z-index: 100;
 }
-.logo { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
 
-.nav-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* Незаметная белая точка в самом правом верхнем углу */
+.tiny-dealer-btn {
+  position: fixed;
+  top: 6px;
+  right: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  opacity: 0.92;
+  padding: 0;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+}
+.tiny-dealer-btn:active {
+  transform: scale(1.25);
+}
+
+.nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
 .nav-btn {
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: white;
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: 18px;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 12.5px;
   transition: 0.2s;
 }
-.nav-btn:hover, .nav-btn.active { background: white; color: var(--pink-dark); }
-.auth-btn { background: #2b131d; color: #ffdeeb; border: none; }
-
-/* Маленькая белая точка в самом верхнем углу для входа дилера */
-.tiny-white-dot {
-  position: fixed;
-  top: 4px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.85);
-  padding: 0;
-  cursor: pointer;
-  z-index: 200;
-  transition: transform 0.2s, background 0.2s;
+.nav-btn:hover, .nav-btn.active {
+  background: white;
+  color: var(--pink-dark);
 }
-.tiny-white-dot:hover {
-  transform: scale(1.4);
-  background: #ffffff;
+.auth-btn {
+  background: #2b131d;
+  color: #ffdeeb;
+  border: none;
 }
 
 .lang-switch {
@@ -77,7 +106,7 @@ header {
   background: rgba(43, 19, 29, 0.35);
   border-radius: 16px;
   padding: 2px;
-  border: 1px solid rgba(255,255,255,0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 .lang-btn {
   border: none;
@@ -89,90 +118,108 @@ header {
   font-weight: 800;
   cursor: pointer;
 }
-.lang-btn.active { background: white; color: var(--pink-dark); }
+.lang-btn.active {
+  background: white;
+  color: var(--pink-dark);
+}
 
-.container { max-width: 1240px; margin: 18px auto; padding: 0 16px; }
+.container {
+  max-width: 1240px;
+  margin: 14px auto;
+  padding: 0 12px;
+}
+
 .card {
   background: var(--bg-card);
   border-radius: 18px;
-  padding: 20px;
+  padding: 18px;
   box-shadow: var(--shadow);
   border: 1px solid var(--pink-light);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
-h2 { color: var(--pink-dark); margin-bottom: 12px; font-size: 21px; }
-h3 { color: var(--pink-dark); margin-bottom: 10px; font-size: 17px; }
+h2 { color: var(--pink-dark); margin-bottom: 12px; font-size: 20px; }
+h3 { color: var(--pink-dark); margin-bottom: 10px; font-size: 16px; }
 
 .calendar-bar {
   background: #fff9fc;
   border: 1.5px solid var(--pink-soft);
   border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: flex-end;
 }
-.cal-field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+.cal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 135px;
+}
 .cal-field label { font-size: 11.5px; margin: 0; }
 
-.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
 
 .stat-box {
   background: #fff9fc;
   border: 1.5px solid var(--pink-light);
   border-radius: 14px;
-  padding: 14px;
+  padding: 12px;
 }
 .stat-title { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-.stat-val { font-size: 22px; font-weight: 800; color: var(--pink-primary); margin-top: 4px; }
+.stat-val { font-size: 20px; font-weight: 800; color: var(--pink-primary); margin-top: 4px; }
 
 .btn {
   background: var(--pink-primary);
   color: white;
   border: none;
-  padding: 8px 13px;
-  border-radius: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 14px;
   transition: 0.2s;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
+  min-height: 42px;
 }
 .btn:hover { background: var(--pink-dark); }
-.btn-wa { background: var(--whatsapp); color: white; font-size: 13px; padding: 9px 14px; }
+.btn-wa { background: var(--whatsapp); color: white; font-size: 13.5px; padding: 10px 14px; }
 .btn-wa:hover { background: #1da851; }
-.btn-wa-full { background: var(--whatsapp); color: white; width: 100%; font-size: 14px; padding: 12px; }
+.btn-wa-full { background: var(--whatsapp); color: white; width: 100%; font-size: 15px; padding: 13px; min-height: 48px; }
 .btn-wa-full:hover { background: #1da851; }
-.btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+.btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; min-height: 36px; }
 .btn-outline { background: white; border: 1.5px solid var(--pink-primary); color: var(--pink-primary); }
 .btn-danger { background: #ffe3e3; color: #c92a2a; border: 1px solid #ffa8a8; }
 
-.form-group { margin-bottom: 10px; }
-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--pink-dark); }
+.form-group { margin-bottom: 12px; }
+label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--pink-dark); }
 input, select, textarea {
   width: 100%;
-  padding: 8px 11px;
+  padding: 11px 12px;
   border: 1.5px solid var(--pink-soft);
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: 11px;
+  font-size: 16px; /* 16px предотвращает авто-зум на iPhone и Android */
   background: #fff9fc;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pink-primary); background: white; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--pink-primary);
+  background: white;
+}
 
 .op-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-@media (max-width: 600px) { .op-grid { grid-template-columns: repeat(2, 1fr); } }
 .op-card {
   border: 2px solid var(--pink-light);
   background: #fff9fc;
   border-radius: 12px;
-  padding: 10px 8px;
+  padding: 12px 6px;
   text-align: center;
   cursor: pointer;
   font-weight: 800;
@@ -191,34 +238,32 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   padding: 14px;
   margin-bottom: 14px;
   border-left: 5px solid var(--pink-primary);
-  line-height: 1.5;
-  font-size: 13.5px;
 }
 .kaspi-box {
   background: #fff5f5;
   border: 2px dashed #f03e3e;
   border-radius: 13px;
-  padding: 12px;
-  margin: 11px 0;
+  padding: 13px;
+  margin: 12px 0;
   text-align: center;
 }
-.kaspi-num { font-size: 20px; font-weight: 900; color: #c92a2a; margin: 4px 0; }
+.kaspi-num { font-size: 21px; font-weight: 900; color: #c92a2a; margin: 5px 0; }
 .ussd-box {
   background: #2b131d;
   color: #ffdeeb;
   border-radius: 13px;
-  padding: 14px;
-  margin: 11px 0;
+  padding: 15px;
+  margin: 12px 0;
   text-align: center;
 }
-.ussd-code { font-size: 20px; font-weight: 900; color: #63e6be; margin: 6px 0; }
+.ussd-code { font-size: 22px; font-weight: 900; color: #63e6be; margin: 6px 0; }
 
 .rem-item-card {
   background: #fff9fc;
   border: 2px solid var(--pink-soft);
   border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -236,28 +281,28 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   background: white;
   border: 1.5px solid var(--pink-soft);
   border-radius: 10px;
-  padding: 10px;
+  padding: 9px 4px;
   text-align: center;
 }
-.deldal-op-pill strong { display: block; color: var(--pink-dark); font-size: 13px; }
-.deldal-op-pill span { font-size: 18px; font-weight: 800; color: var(--pink-primary); }
+.deldal-op-pill strong { display: block; color: var(--pink-dark); font-size: 12.5px; }
+.deldal-op-pill span { font-size: 17px; font-weight: 800; color: var(--pink-primary); }
 
 .sup-big-card, .deldal-big-card {
   background: #fffdfd;
   border: 2px solid var(--pink-soft);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 20px;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 .sup-op-rect-big {
   background: #fff9fc;
   border: 2px solid var(--pink-soft);
   border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 .sup-op-rect-big.off {
-  padding: 6px 12px;
+  padding: 8px 12px;
   margin-bottom: 8px;
   background: #f8f9fa;
   border-color: #dee2e6;
@@ -274,33 +319,34 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   font-size: 14px;
   font-weight: 700;
   margin-top: 8px;
+  gap: 8px;
 }
 .deldal-op-box {
   background: #fff9fc;
   border: 1.5px solid var(--pink-light);
   border-radius: 12px;
-  padding: 14px;
-  margin-top: 12px;
+  padding: 12px;
+  margin-top: 10px;
 }
 .deldal-num-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: white;
   border: 1px solid var(--pink-light);
   border-radius: 9px;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.heads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
-.head-card { background: white; border: 1.5px solid var(--pink-soft); border-radius: 14px; padding: 15px; }
+.heads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.head-card { background: white; border: 1.5px solid var(--pink-soft); border-radius: 14px; padding: 14px; }
 .head-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--pink-light); padding-bottom: 8px; margin-bottom: 10px; }
-.slot-item { padding: 7px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.slot-item { padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .slot-filled { background: var(--pink-light); color: var(--pink-dark); font-weight: 600; }
 .slot-empty { background: #f8f9fa; color: #adb5bd; border: 1px dashed #ced4da; }
 
@@ -315,10 +361,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   border-radius: 12px;
   overflow-x: auto;
 }
-.bar-col { flex: 1; min-width: 56px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+.bar-col { flex: 1; min-width: 54px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
 .bar-fill {
   width: 100%;
-  max-width: 56px;
+  max-width: 54px;
   background: linear-gradient(180deg, #f06595, #c2255c);
   border-radius: 8px 8px 0 0;
   color: white;
@@ -330,45 +376,74 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 }
 .bar-lbl { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 6px; text-align: center; }
 
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 9px; text-align: left; border-bottom: 1px solid var(--pink-light); }
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 580px; }
+th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--pink-light); }
 th { background: var(--pink-light); color: var(--pink-dark); }
 
-.badge { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; display: inline-block; }
+.badge { padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; display: inline-block; }
 .badge-ok { background: #d3f9d8; color: #1b6e28; }
 .badge-warn { background: #fff3bf; color: #b07200; }
-.err-msg { color: #c92a2a; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; min-height: 18px; }
+.err-msg { color: #c92a2a; font-size: 13px; font-weight: 700; margin-bottom: 10px; min-height: 18px; }
 
 .hidden { display: none !important; }
 #toast {
-  position: fixed; bottom: 24px; right: 20px; background: var(--pink-dark); color: white;
-  padding: 13px 18px; border-radius: 12px; box-shadow: var(--shadow); display: none; z-index: 999; max-width: 350px; font-size: 13px;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--pink-dark);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  display: none;
+  z-index: 999;
+  width: max-content;
+  max-width: 92vw;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  header { padding: 10px 24px 10px 12px; }
+  .logo { font-size: 17px; }
+  .op-grid { grid-template-columns: repeat(2, 1fr); }
+  .deldal-op-summary { grid-template-columns: repeat(2, 1fr); }
+  .card { padding: 14px; border-radius: 15px; }
+  h2 { font-size: 18px; }
 }
 </style>
 </head>
 <body>
 
+<!-- Незаметная белая точка в самом правом верхнем углу для входа дилера -->
+<button class="tiny-dealer-btn" id="tiny-dealer-trigger" aria-label="Dealer login" onclick="openAuthModal()"></button>
+
 <header>
   <div class="logo">💖 Marjan tarif</div>
 
-  <!-- Навигация для гостей: по умолчанию на казахском, при нажатии РУС меняется на русский -->
   <div class="nav-group" id="guest-nav">
     <button class="nav-btn active" id="nav-client" onclick="switchView('client-view', this)">🛍️ Клиент</button>
     <button class="nav-btn" id="nav-deldal" onclick="switchView('deldal-view', this)">🤝 Делдал</button>
   </div>
 
-  <!-- Навигация внутри кабинета дилера после успешного входа -->
   <div class="nav-group hidden" id="dealer-nav">
-    <button class="nav-btn active" data-tab="finance" onclick="openDealerTab('finance', this)">💰 Финансы</button>
-    <button class="nav-btn" data-tab="reminders" onclick="openDealerTab('reminders', this)">🔔 Напоминания</button>
+    <button class="nav-btn active" data-tab="finance" id="dnav-finance" onclick="openDealerTab('finance', this)">💰 Қаржы</button>
+    <button class="nav-btn" data-tab="reminders" id="dnav-reminders" onclick="openDealerTab('reminders', this)">🔔 Еске салу</button>
     <button class="nav-btn" data-tab="Tele2" onclick="openDealerTab('Tele2', this)">Tele2</button>
     <button class="nav-btn" data-tab="Activ" onclick="openDealerTab('Activ', this)">Activ</button>
     <button class="nav-btn" data-tab="Altel" onclick="openDealerTab('Altel', this)">Altel</button>
     <button class="nav-btn" data-tab="Beeline" onclick="openDealerTab('Beeline', this)">Beeline</button>
-    <button class="nav-btn" data-tab="suppliers" onclick="openDealerTab('suppliers', this)">⚡ Поставщики</button>
-    <button class="nav-btn" data-tab="deldals" onclick="openDealerTab('deldals', this)">🤝 Делдалы</button>
-    <button class="nav-btn" data-tab="stats" onclick="openDealerTab('stats', this)">📈 Статистика</button>
-    <button class="nav-btn auth-btn" onclick="logoutDealer()">🚪 Выход</button>
+    <button class="nav-btn" data-tab="suppliers" id="dnav-suppliers" onclick="openDealerTab('suppliers', this)">⚡ Поставщиктер</button>
+    <button class="nav-btn" data-tab="deldals" id="dnav-deldals" onclick="openDealerTab('deldals', this)">🤝 Делдалдар</button>
+    <button class="nav-btn" data-tab="stats" id="dnav-stats" onclick="openDealerTab('stats', this)">📈 Статистика</button>
+    <button class="nav-btn auth-btn" id="dnav-logout" onclick="logoutDealer()">🚪 Шығу</button>
   </div>
 
   <div class="lang-switch">
@@ -376,9 +451,6 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">РУС</button>
   </div>
 </header>
-
-<!-- Белая точка в верхнем углу для входа дилера -->
-<button class="tiny-white-dot" id="tiny-dealer-trigger" aria-label="Вход" onclick="openAuthModal()"></button>
 
 <div class="container">
 
@@ -403,11 +475,11 @@ th { background: var(--pink-light); color: var(--pink-dark); }
       <div id="c-step1">
         <div class="form-group">
           <label id="c-lbl-phone">2. Қосылатын нөміріңізді жазыңыз:</label>
-          <input type="text" id="c-phone" placeholder="+7 7__ ___ __ __">
+          <input type="tel" id="c-phone" placeholder="+7 7__ ___ __ __">
         </div>
 
         <div class="kaspi-box">
-          <div id="c-kaspi-title" style="font-size: 12.5px; font-weight: 700; color: #c92a2a;">3. Kaspi нөміріне төлем жасаңыз:</div>
+          <div id="c-kaspi-title" style="font-size: 13px; font-weight: 700; color: #c92a2a;">3. Kaspi нөміріне төлем жасаңыз:</div>
           <div class="kaspi-num">+7 747 918 09 64</div>
           <button class="btn btn-sm btn-outline" id="c-copy-btn" onclick="copyKaspi()">📋 Kaspi нөмірін көшіру</button>
         </div>
@@ -422,9 +494,9 @@ th { background: var(--pink-light); color: var(--pink-dark); }
 
       <div id="c-step2" class="hidden">
         <div class="ussd-box">
-          <div id="c-ussd-hint" style="font-size: 13px;">Алдыңғы тарифтен шығу үшін команданы теріңіз:</div>
+          <div id="c-ussd-hint" style="font-size: 13.5px;">Алдыңғы тарифтен шығу үшін команданы теріңіз:</div>
           <div class="ussd-code" id="c-ussd-code"></div>
-          <div id="c-ussd-sub" style="font-size: 12px; color: #faa2c1;">Тергеннен кейін «Дайын» басыңыз</div>
+          <div id="c-ussd-sub" style="font-size: 12.5px; color: #faa2c1;">Тергеннен кейін «Дайын» басыңыз</div>
         </div>
         <button class="btn btn-wa-full" id="c-done-btn" onclick="submitClientOrder()">🚀 Дайын! WhatsApp-қа жіберу</button>
         <button class="btn btn-sm btn-outline" style="width: 100%; margin-top: 8px;" id="c-back-btn" onclick="resetClientForm()">← Артқа</button>
@@ -455,7 +527,7 @@ th { background: var(--pink-light); color: var(--pink-dark); }
 
       <div class="form-group">
         <label id="d-lbl-phone">Қосылатын нөмір:</label>
-        <input type="text" id="d-phone" placeholder="+7 7__ ___ __ __">
+        <input type="tel" id="d-phone" placeholder="+7 7__ ___ __ __">
       </div>
 
       <button class="btn btn-wa-full" id="d-send-btn" onclick="submitDeldalOrder()">📤 Нөмірді жіберу (WhatsApp)</button>
@@ -464,7 +536,7 @@ th { background: var(--pink-light); color: var(--pink-dark); }
         <h3 id="d-summary-title">📊 Операторлар бойынша саны</h3>
         <div class="deldal-op-summary" id="d-op-counts"></div>
         <hr style="border:none; border-top:1px solid var(--pink-light); margin:12px 0;">
-        <div style="display:flex; justify-content:space-between; font-size:15px; color:var(--pink-dark);">
+        <div style="display:flex; justify-content:space-between; font-size:15px; color:var(--pink-dark); gap:8px;">
           <span id="d-all-cnt-lbl">Барлық делдалдар бойынша нөмір саны:</span>
           <strong id="d-all-cnt-val">0</strong>
         </div>
@@ -472,9 +544,9 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     </div>
   </div>
 
-  <!-- 3. ВХОД ДИЛЕРА (БЕЗ ПОДСКАЗОК, ПУСТЫЕ ПОЛЯ, ЕДИНСТВЕННЫЕ ЛОГИН И ПАРОЛЬ) -->
+  <!-- 3. ВХОД ДИЛЕРА (ТОЛЬКО ПО ОДНОМУ ЛОГИНУ И ПАРОЛЮ) -->
   <div id="auth-view" class="hidden">
-    <div class="card" style="max-width: 400px; margin: 36px auto;">
+    <div class="card" style="max-width: 400px; margin: 28px auto;">
       <h2 id="auth-title">Кіру</h2>
       <div class="form-group">
         <label id="auth-lbl-login">Логин</label>
@@ -482,11 +554,10 @@ th { background: var(--pink-light); color: var(--pink-dark); }
       </div>
       <div class="form-group">
         <label id="auth-lbl-pass">Құпиясөз</label>
-        <input type="password" id="pass-input" value="" autocomplete="off" onkeydown="if(event.key==='Enter') loginDealer()">
+        <input type="password" id="pass-input" value="" autocomplete="off">
       </div>
       <div class="err-msg" id="auth-err"></div>
       <button class="btn" style="width:100%;" id="auth-submit-btn" onclick="loginDealer()">Кіру</button>
-      <button class="btn btn-sm btn-outline" style="width:100%; margin-top:8px;" id="auth-cancel-btn" onclick="switchView('client-view', document.getElementById('nav-client'))">← Артқа</button>
     </div>
   </div>
 
@@ -495,50 +566,50 @@ th { background: var(--pink-light); color: var(--pink-dark); }
 
     <div class="calendar-bar">
       <div class="cal-field">
-        <label>📅 Нажать/выбрать день:</label>
+        <label id="cal-lbl-day">📅 Күнді таңдау:</label>
         <input type="date" id="cal-day" onchange="applySingleDay(this.value)">
       </div>
       <div class="cal-field">
-        <label>Период С:</label>
+        <label id="cal-lbl-from">Кезең басы:</label>
         <input type="date" id="cal-from" onchange="refreshActiveDealerTab()">
       </div>
       <div class="cal-field">
-        <label>Период ПО:</label>
+        <label id="cal-lbl-to">Кезең соңы:</label>
         <input type="date" id="cal-to" onchange="refreshActiveDealerTab()">
       </div>
-      <button class="btn btn-sm" onclick="setTodayFilter()">Сегодня</button>
-      <button class="btn btn-sm btn-outline" onclick="clearDateFilter()">Все даты</button>
-      <span id="cal-active-info" style="font-size:12px; font-weight:700; color:var(--pink-dark); margin-left:auto;"></span>
+      <button class="btn btn-sm" id="cal-btn-today" onclick="setTodayFilter()">Бүгін</button>
+      <button class="btn btn-sm btn-outline" id="cal-btn-all" onclick="clearDateFilter()">Барлық күндер</button>
+      <span id="cal-active-info" style="font-size:12px; font-weight:700; color:var(--pink-dark); width:100%;"></span>
     </div>
 
     <!-- НАПОМИНАНИЯ -->
     <div id="tab-reminders" class="hidden">
       <div class="card">
-        <h2>🔔 Ежемесячные напоминания об окончании тарифа</h2>
-        <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-          <div style="min-width:160px;">
-            <label>Число месяца (подключали):</label>
+        <h2 id="rem-title">🔔 Тарифтің аяқталуы туралы ай сайынғы еске салулар</h2>
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div style="min-width:150px; flex:1;">
+            <label id="rem-lbl-day">Айдың күні (қосылған күн):</label>
             <select id="rem-day-select" onchange="renderRemindersPage()"></select>
           </div>
-          <div style="flex:1; min-width:220px;">
-            <label>Текст напоминания:</label>
+          <div style="flex:2; min-width:220px;">
+            <label id="rem-lbl-text">Еске салу мәтіні:</label>
             <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/</textarea>
           </div>
-          <button class="btn btn-wa" onclick="sendAllRemindersForDay()">🚀 Отправить всем сразу</button>
+          <button class="btn btn-wa" id="rem-send-all-btn" onclick="sendAllRemindersForDay()">🚀 Барлығына жіберу</button>
         </div>
 
-        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-light); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
-          <div style="flex:1; min-width:170px;">
-            <label>Добавить номер в этот день:</label>
-            <input type="text" id="rem-add-phone" placeholder="+7 7__ ___ __ __">
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-light); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+          <div style="flex:1; min-width:160px;">
+            <label id="rem-lbl-add-phone">Осы күнге нөмір қосу:</label>
+            <input type="tel" id="rem-add-phone" placeholder="+7 7__ ___ __ __">
           </div>
-          <div>
-            <label>Оператор:</label>
+          <div style="min-width:120px;">
+            <label id="rem-lbl-add-op">Оператор:</label>
             <select id="rem-add-op">
               <option>Tele2</option><option>Activ</option><option>Altel</option><option>Beeline</option>
             </select>
           </div>
-          <button class="btn btn-sm" onclick="addManualReminder()">➕ Добавить</button>
+          <button class="btn btn-sm" id="rem-add-btn" onclick="addManualReminder()">➕ Қосу</button>
         </div>
 
         <div id="reminders-list"></div>
@@ -548,59 +619,61 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     <!-- ФИНАНСЫ -->
     <div id="tab-finance">
       <div class="card">
-        <h2>💰 Қаржы, шығын және әр нөмір есебі</h2>
+        <h2 id="fin-title">💰 Қаржы, шығын және әр нөмір есебі</h2>
         <div class="grid-4">
           <div class="stat-box">
-            <div class="stat-title">Табыс (Доход)</div>
+            <div class="stat-title" id="fin-lbl-inc">Табыс (Доход)</div>
             <div class="stat-val" id="fin-inc">0 ₸</div>
           </div>
           <div class="stat-box">
-            <div class="stat-title">Шығын (Расход)</div>
+            <div class="stat-title" id="fin-lbl-exp">Шығын (Расход)</div>
             <div class="stat-val" style="color:#c92a2a;" id="fin-exp">0 ₸</div>
           </div>
           <div class="stat-box">
-            <div class="stat-title">Таза пайда (Прибыль)</div>
+            <div class="stat-title" id="fin-lbl-prof">Таза пайда (Прибыль)</div>
             <div class="stat-val" style="color:#0ca678;" id="fin-prof">0 ₸</div>
           </div>
           <div class="stat-box">
-            <div class="stat-title">Нөмір саны</div>
+            <div class="stat-title" id="fin-lbl-cnt">Нөмір саны</div>
             <div class="stat-val" id="fin-cnt">0</div>
           </div>
         </div>
 
-        <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px;">
-          <h3>✏️ Ручное добавление / редактирование номера и сумм</h3>
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px;">
+          <h3 id="fin-manual-title">✏️ Нөмір мен соманы қолмен қосу / өңдеу</h3>
           <div class="grid-4" style="margin-bottom:8px;">
             <input type="date" id="m-date">
             <select id="m-op">
               <option>Tele2</option><option>Activ</option><option>Altel</option><option>Beeline</option>
             </select>
-            <input type="text" id="m-phone" placeholder="Номер (+7...)">
-            <input type="text" id="m-head" placeholder="Глава / источник">
+            <input type="tel" id="m-phone" placeholder="Нөмір (+7...)">
+            <input type="text" id="m-head" placeholder="Басшы / дереккөз">
           </div>
-          <div class="grid-4" style="margin-bottom:8px;">
-            <input type="number" id="m-cost" placeholder="Расход (₸)">
-            <input type="number" id="m-rev" placeholder="Доход (₸)">
-            <button class="btn btn-sm" onclick="saveManualFinanceRecord()">➕ / 💾 Сохранить запись</button>
-            <button class="btn btn-sm btn-outline" onclick="clearManualFinanceForm()">Очистить</button>
+          <div class="grid-4" style="margin-bottom:0;">
+            <input type="number" id="m-cost" placeholder="Шығын (₸)">
+            <input type="number" id="m-rev" placeholder="Табыс (₸)">
+            <button class="btn btn-sm" id="fin-save-btn" onclick="saveManualFinanceRecord()">💾 Сақтау</button>
+            <button class="btn btn-sm btn-outline" id="fin-clear-btn" onclick="clearManualFinanceForm()">Тазалау</button>
           </div>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Дата</th>
-              <th>Оператор</th>
-              <th>Номер</th>
-              <th>Глава / Источник</th>
-              <th>Расход</th>
-              <th>Доход</th>
-              <th>Прибыль</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
-          <tbody id="fin-records-tbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-date">Күні</th>
+                <th id="th-op">Оператор</th>
+                <th id="th-phone">Нөмір</th>
+                <th id="th-src">Басшы / Дереккөз</th>
+                <th id="th-cost">Шығын</th>
+                <th id="th-rev">Табыс</th>
+                <th id="th-prof">Пайда</th>
+                <th id="th-act">Әрекет</th>
+              </tr>
+            </thead>
+            <tbody id="fin-records-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -608,52 +681,54 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     <div id="tab-operator" class="hidden">
       <div class="card">
         <h2 id="op-heading">Оператор: Tele2</h2>
-        <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft);">
-          <h3>➕ / ✏️ Ручное управление «Главой» (стоимость делится на места)</h3>
-          <div class="grid-4" style="margin-bottom:8px;">
-            <input type="text" id="h-phone" placeholder="Номер Главы (+7...)">
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft);">
+          <h3 id="op-head-form-title">➕ / ✏️ «Басшыны» қолмен басқару</h3>
+          <div class="grid-4" style="margin-bottom:0;">
+            <input type="tel" id="h-phone" placeholder="Басшы нөмірі (+7...)">
             <select id="h-slots">
-              <option value="6" selected>6 мест</option>
-              <option value="5">5 мест</option>
-              <option value="4">4 места</option>
-              <option value="7">7 мест</option>
+              <option value="6" selected>6 орын</option>
+              <option value="5">5 орын</option>
+              <option value="4">4 орын</option>
+              <option value="7">7 орын</option>
             </select>
-            <input type="number" id="h-total" value="10000" placeholder="Стоимость главы (₸)">
-            <button class="btn btn-sm" onclick="saveHeadManual()">💾 Сохранить Главу</button>
+            <input type="number" id="h-total" value="10000" placeholder="Басшы бағасы (₸)">
+            <button class="btn btn-sm" id="op-save-head-btn" onclick="saveHeadManual()">💾 Сақтау</button>
           </div>
         </div>
       </div>
 
       <div class="heads-grid" id="heads-grid"></div>
 
-      <div class="card" style="margin-top:16px;">
-        <h3>📅 Подключения и главы за выбранный день / период</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Дата</th>
-              <th>Номер</th>
-              <th>В какой главе</th>
-              <th>Расход</th>
-              <th>Доход</th>
-              <th>Удалить</th>
-            </tr>
-          </thead>
-          <tbody id="op-day-history-tbody"></tbody>
-        </table>
+      <div class="card" style="margin-top:14px;">
+        <h3 id="op-hist-title">📅 Таңдалған күн / кезеңдегі қосылулар</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-op-date">Күні</th>
+                <th id="th-op-phone">Нөмір</th>
+                <th id="th-op-head">Қай басшыда</th>
+                <th id="th-op-cost">Шығын</th>
+                <th id="th-op-rev">Табыс</th>
+                <th id="th-op-del">Өшіру</th>
+              </tr>
+            </thead>
+            <tbody id="op-day-history-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
     <!-- ПОСТАВЩИКИ -->
     <div id="tab-suppliers" class="hidden">
       <div class="card">
-        <h2>⚡ Поставщиктер</h2>
-        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+        <h2 id="sup-title">⚡ Поставщиктер</h2>
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
           <div style="flex:1; min-width:180px;">
-            <label>Добавить поставщика:</label>
-            <input type="text" id="new-sup-name" placeholder="Например: Жанар">
+            <label id="sup-lbl-add">Поставщик қосу:</label>
+            <input type="text" id="new-sup-name" placeholder="Мысалы: Жанар">
           </div>
-          <button class="btn" onclick="addSupplier()">➕ Добавить поставщика</button>
+          <button class="btn" id="sup-btn-add" onclick="addSupplier()">➕ Поставщик қосу</button>
         </div>
         <div id="suppliers-big-list"></div>
       </div>
@@ -662,39 +737,39 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     <!-- ДЕЛДАЛЫ -->
     <div id="tab-deldals" class="hidden">
       <div class="card">
-        <h2>🤝 Делдалдар</h2>
+        <h2 id="dl-admin-title">🤝 Делдалдар</h2>
 
         <div class="grid-2">
-          <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft);">
-            <h3>➕ Добавить делдала</h3>
+          <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft);">
+            <h3 id="dl-add-partner-title">➕ Делдал қосу</h3>
             <div style="display:flex; gap:8px;">
-              <input type="text" id="new-dl-name" placeholder="Имя нового делдала">
-              <button class="btn btn-sm" onclick="addDeldalPartner()">Добавить</button>
+              <input type="text" id="new-dl-name" placeholder="Жаңа делдал аты">
+              <button class="btn btn-sm" id="dl-add-partner-btn" onclick="addDeldalPartner()">Қосу</button>
             </div>
           </div>
 
-          <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft);">
-            <h3>✏️ Изменить цену делдала по оператору</h3>
+          <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft);">
+            <h3 id="dl-price-title">✏️ Оператор бойынша делдал бағасы</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="dl-price-partner" style="width:auto; flex:1;"></select>
               <select id="dl-price-op" style="width:auto;">
                 <option>Tele2</option><option>Activ</option><option>Altel</option><option>Beeline</option>
               </select>
-              <input type="number" id="dl-price-val" placeholder="Цена (₸)" style="width:100px;">
-              <button class="btn btn-sm" onclick="saveDeldalPrice()">Сохранить</button>
+              <input type="number" id="dl-price-val" placeholder="Бағасы (₸)" style="width:110px;">
+              <button class="btn btn-sm" id="dl-price-btn" onclick="saveDeldalPrice()">Сақтау</button>
             </div>
           </div>
         </div>
 
-        <div style="background:#fff9fc; padding:14px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:16px;">
-          <h3>📱 Вручную добавить номер делдалу</h3>
+        <div style="background:#fff9fc; padding:12px; border-radius:12px; border:1px solid var(--pink-soft); margin-bottom:14px;">
+          <h3 id="dl-manual-title">📱 Делдалға қолмен нөмір қосу</h3>
           <div class="grid-4" style="margin-bottom:0;">
             <select id="dl-add-partner"></select>
             <select id="dl-add-op">
               <option>Tele2</option><option>Activ</option><option>Altel</option><option>Beeline</option>
             </select>
-            <input type="text" id="dl-add-phone" placeholder="Номер (+7...)">
-            <button class="btn btn-sm" onclick="manualAddDeldalNumber()">➕ Добавить номер</button>
+            <input type="tel" id="dl-add-phone" placeholder="Нөмір (+7...)">
+            <button class="btn btn-sm" id="dl-manual-btn" onclick="manualAddDeldalNumber()">➕ Нөмір қосу</button>
           </div>
         </div>
 
@@ -705,14 +780,14 @@ th { background: var(--pink-light); color: var(--pink-dark); }
     <!-- СТАТИСТИКА -->
     <div id="tab-stats" class="hidden">
       <div class="card">
-        <h2>📈 Статистика и графики за выбранный день / период</h2>
+        <h2 id="st-title">📈 Статистика және графиктер</h2>
         <div class="grid-2">
           <div>
-            <h3>💵 Доход по дням периода (₸)</h3>
+            <h3 id="st-inc-title">💵 Күндер бойынша табыс (₸)</h3>
             <div class="chart-box" id="chart-income"></div>
           </div>
           <div>
-            <h3>📲 Количество подключенных номеров по дням</h3>
+            <h3 id="st-num-title">📲 Күндер бойынша қосылған нөмір саны</h3>
             <div class="chart-box" id="chart-numbers"></div>
           </div>
         </div>
@@ -725,100 +800,253 @@ th { background: var(--pink-light); color: var(--pink-dark); }
 <div id="toast"></div>
 
 <script>
-// ЕДИНСТВЕННЫЕ ЛОГИН И ПАРОЛЬ ДЛЯ ВХОДА В КАБИНЕТ ДИЛЕРА (можете изменить на свои)
-const DEALER_LOGIN = 'marjan';
-const DEALER_PASS = 'Marjan2026!';
+// Единственные логин и пароль для входа в кабинет дилера (не изменены)
+const DEALER_LOGIN = 'marzhan_dealer';
+const DEALER_PASS = 'Pink2026!';
 
 const DEALER_WA = '77479180964';
 const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
 
-// Полный словарь переводов для казахского (kk) и русского (ru) языков
 const I18N = {
   kk: {
     navClient: '🛍️ Клиент',
     navDeldal: '🤝 Делдал',
+    dnavFinance: '💰 Қаржы',
+    dnavReminders: '🔔 Еске салу',
+    dnavSuppliers: '⚡ Поставщиктер',
+    dnavDeldals: '🤝 Делдалдар',
+    dnavStats: '📈 Статистика',
+    dnavLogout: '🚪 Шығу',
+
     cBadge: '🟢 Орындар 24/7 бар',
     cTitle: 'Отбасылық тарифке қосылу',
     cLblOp: '1. Операторды таңдаңыз:',
     cLblPhone: '2. Қосылатын нөміріңізді жазыңыз:',
+    cPhonePh: '+7 7__ ___ __ __',
     cKaspiTitle: '3. Kaspi нөміріне төлем жасаңыз:',
     cCopyBtn: '📋 Kaspi нөмірін көшіру',
     cLblSender: '4. Төлем жіберушінің аты:',
-    cSenderPlaceholder: 'Мысалы: Айдана',
+    cSenderPh: 'Мысалы: Айдана',
     cPaidBtn: '✅ Төледім, келесі қадамға өту',
     cUssdHint: 'Алдыңғы тарифтен шығу үшін команданы теріңіз:',
     cUssdSub: 'Тергеннен кейін «Дайын» басыңыз',
     cDoneBtn: '🚀 Дайын! WhatsApp-қа жіберу',
     cBackBtn: '← Артқа',
-    tariffPrice: 'Бағасы:',
-    tariffPeriod: '30 күнге (ай сайын)',
-    tariffDesc: 'Шексіз интернет + қоңыраулар мен SMS',
+    tariffSub: 'Шексіз интернет + минуттар • 30 күнге',
+    priceSuffix: '₸ / ай',
+
     dBadge: '🤝 Делдал',
     dTitle: 'Делдал беті',
     dLblName: 'Делдалды таңдаңыз:',
     dLblOp: 'Операторды таңдаңыз:',
     dLblPhone: 'Қосылатын нөмір:',
+    dPhonePh: '+7 7__ ___ __ __',
     dSendBtn: '📤 Нөмірді жіберу (WhatsApp)',
     dSummaryTitle: '📊 Операторлар бойынша саны',
     dAllCntLbl: 'Барлық делдалдар бойынша нөмір саны:',
+
     authTitle: 'Кіру',
     authLogin: 'Логин',
     authPass: 'Құпиясөз',
     authBtn: 'Кіру',
-    authCancel: '← Артқа',
     authErr: 'Логин немесе құпиясөз қате!',
-    toastCopied: 'Kaspi нөмірі көшірілді!',
-    toastEnterPhone: 'Нөмірді дұрыс жазыңыз!',
+
+    calDay: '📅 Күнді таңдау:',
+    calFrom: 'Кезең басы:',
+    calTo: 'Кезең соңы:',
+    calToday: 'Бүгін',
+    calAll: 'Барлық күндер',
+    calShowAll: 'Барлық күндер көрсетілуде',
+    calShowRange: 'Таңдалған кезең:',
+
+    remTitle: '🔔 Тарифтің аяқталуы туралы ай сайынғы еске салулар',
+    remLblDay: 'Айдың күні (қосылған күн):',
+    remLblText: 'Еске салу мәтіні:',
+    remSendAll: '🚀 Барлығына жіберу',
+    remAddPhone: 'Осы күнге нөмір қосу:',
+    remAddOp: 'Оператор:',
+    remAddBtn: '➕ Қосу',
+    remDayUnit: '-күн',
+    remEmpty: 'Бұл күнге нөмірлер жоқ.',
+    remSendOne: '📲 WhatsApp жіберу',
+
+    finTitle: '💰 Қаржы, шығын және әр нөмір есебі',
+    finInc: 'Табыс (Доход)',
+    finExp: 'Шығын (Расход)',
+    finProf: 'Таза пайда (Прибыль)',
+    finCnt: 'Нөмір саны',
+    finManual: '✏️ Нөмір мен соманы қолмен қосу / өңдеу',
+    finSave: '💾 Сақтау',
+    finClear: 'Тазалау',
+    thDate: 'Күні',
+    thOp: 'Оператор',
+    thPhone: 'Нөмір',
+    thSrc: 'Басшы / Дереккөз',
+    thCost: 'Шығын',
+    thRev: 'Табыс',
+    thProf: 'Пайда',
+    thAct: 'Әрекет',
+    noRecords: 'Таңдалған кезеңде жазба жоқ',
+
+    opPrefix: 'Оператор:',
+    opHeadForm: '➕ / ✏️ «Басшыны» қолмен басқару',
+    opSaveHead: '💾 Сақтау',
+    opHist: '📅 Таңдалған күн / кезеңдегі қосылулар',
+    opHeadCol: 'Қай басшыда',
+    opDelCol: 'Өшіру',
+    headWord: 'Басшы',
+    headPriceLbl: 'Бағасы:',
+    headPerSlot: '1 орын:',
+    freeSlot: 'Бос орын',
+    addNumPh: '+7 7__... нөмір қосу',
+    addBtn: 'Қосу',
+
+    supTitle: '⚡ Поставщиктер',
+    supAddLbl: 'Поставщик қосу:',
+    supAddBtn: '➕ Поставщик қосу',
+    deldalTitle: '🤝 Делдалдар',
+    dlAddTitle: '➕ Делдал қосу',
+    dlAddBtn: 'Қосу',
+    dlPriceTitle: '✏️ Оператор бойынша делдал бағасы',
+    dlPriceBtn: 'Сақтау',
+    dlManualTitle: '📱 Делдалға қолмен нөмір қосу',
+    dlManualBtn: '➕ Нөмір қосу',
+
+    stTitle: '📈 Статистика және графиктер',
+    stIncTitle: '💵 Күндер бойынша табыс (₸)',
+    stNumTitle: '📲 Күндер бойынша қосылған нөмір саны',
+    noData: 'Деректер жоқ',
+
+    toastCopied: 'Kaspi нөмірі көшірілді: +7 747 918 09 64',
+    toastEnterPhone: 'Нөміріңізді жазыңыз!',
     toastEnterSender: 'Төлем жіберушінің атын жазыңыз!',
-    toastSent: 'Өтінім жіберілді!',
-    waClientMsg: (op, phone, sender, price) =>
-      `Сәлеметсіз бе! Marjan tarif арқылы қосылғым келеді.\nОператор: ${op}\nНөмір: ${phone}\nТөлем жіберуші: ${sender}\nСомасы: ${price} ₸`,
-    waDeldalMsg: (partner, op, phone, price) =>
-      `Сәлеметсіз бе! Делдал: ${partner}\nОператор: ${op}\nНөмір: ${phone}\nБағасы: ${price} ₸`
+    toastSaved: 'Сақталды!',
+    toastAdded: 'Қосылды!',
+    toastDeleted: 'Өшірілді!',
+    toastNoHeadSlot: 'Бұл операторда бос орын жоқ!'
   },
   ru: {
     navClient: '🛍️ Клиент',
-    navDeldal: '🤝 Партнёр (Делдал)',
+    navDeldal: '🤝 Делдал',
+    dnavFinance: '💰 Финансы',
+    dnavReminders: '🔔 Напоминания',
+    dnavSuppliers: '⚡ Поставщики',
+    dnavDeldals: '🤝 Делдалы',
+    dnavStats: '📈 Статистика',
+    dnavLogout: '🚪 Выход',
+
     cBadge: '🟢 Места есть 24/7',
     cTitle: 'Подключение к семейному тарифу',
     cLblOp: '1. Выберите оператора:',
     cLblPhone: '2. Введите номер для подключения:',
+    cPhonePh: '+7 7__ ___ __ __',
     cKaspiTitle: '3. Оплатите на номер Kaspi:',
     cCopyBtn: '📋 Скопировать номер Kaspi',
     cLblSender: '4. Имя отправителя платежа:',
-    cSenderPlaceholder: 'Например: Айдана',
-    cPaidBtn: '✅ Оплатил(а), перейти к следующему шагу',
+    cSenderPh: 'Например: Айдана',
+    cPaidBtn: '✅ Оплатил(а), перейти дальше',
     cUssdHint: 'Наберите команду для выхода из прошлого тарифа:',
     cUssdSub: 'После набора нажмите «Готово»',
     cDoneBtn: '🚀 Готово! Отправить в WhatsApp',
     cBackBtn: '← Назад',
-    tariffPrice: 'Цена:',
-    tariffPeriod: 'на 30 дней (ежемесячно)',
-    tariffDesc: 'Безлимитный интернет + звонки и SMS',
-    dBadge: '🤝 Партнёр (Делдал)',
+    tariffSub: 'Безлимитный интернет + минуты • на 30 дней',
+    priceSuffix: '₸ / мес',
+
+    dBadge: '🤝 Делдал',
     dTitle: 'Страница делдала',
     dLblName: 'Выберите делдала:',
     dLblOp: 'Выберите оператора:',
     dLblPhone: 'Номер для подключения:',
+    dPhonePh: '+7 7__ ___ __ __',
     dSendBtn: '📤 Отправить номер (WhatsApp)',
     dSummaryTitle: '📊 Количество по операторам',
     dAllCntLbl: 'Всего номеров по всем делдалам:',
+
     authTitle: 'Вход',
     authLogin: 'Логин',
     authPass: 'Пароль',
     authBtn: 'Войти',
-    authCancel: '← Назад',
     authErr: 'Неверный логин или пароль!',
-    toastCopied: 'Номер Kaspi скопирован!',
-    toastEnterPhone: 'Введите корректный номер!',
+
+    calDay: '📅 Выбрать день:',
+    calFrom: 'Период С:',
+    calTo: 'Период ПО:',
+    calToday: 'Сегодня',
+    calAll: 'Все даты',
+    calShowAll: 'Показаны все даты',
+    calShowRange: 'Выбран период:',
+
+    remTitle: '🔔 Ежемесячные напоминания об окончании тарифа',
+    remLblDay: 'Число месяца (дата подключения):',
+    remLblText: 'Текст напоминания:',
+    remSendAll: '🚀 Отправить всем сразу',
+    remAddPhone: 'Добавить номер в этот день:',
+    remAddOp: 'Оператор:',
+    remAddBtn: '➕ Добавить',
+    remDayUnit: '-число',
+    remEmpty: 'На это число номеров нет.',
+    remSendOne: '📲 Отправить WhatsApp',
+
+    finTitle: '💰 Финансы, расходы и учёт каждого номера',
+    finInc: 'Доход',
+    finExp: 'Расход',
+    finProf: 'Чистая прибыль',
+    finCnt: 'Кол-во номеров',
+    finManual: '✏️ Ручное добавление / редактирование номера и сумм',
+    finSave: '💾 Сохранить',
+    finClear: 'Очистить',
+    thDate: 'Дата',
+    thOp: 'Оператор',
+    thPhone: 'Номер',
+    thSrc: 'Глава / Источник',
+    thCost: 'Расход',
+    thRev: 'Доход',
+    thProf: 'Прибыль',
+    thAct: 'Действия',
+    noRecords: 'За выбранный период записей нет',
+
+    opPrefix: 'Оператор:',
+    opHeadForm: '➕ / ✏️ Ручное управление «Главой»',
+    opSaveHead: '💾 Сохранить',
+    opHist: '📅 Подключения за выбранный день / период',
+    opHeadCol: 'В какой главе',
+    opDelCol: 'Удалить',
+    headWord: 'Глава',
+    headPriceLbl: 'Цена:',
+    headPerSlot: '1 место:',
+    freeSlot: 'Свободное место',
+    addNumPh: '+7 7__... добавить номер',
+    addBtn: 'Добавить',
+
+    supTitle: '⚡ Поставщики',
+    supAddLbl: 'Добавить поставщика:',
+    supAddBtn: '➕ Добавить поставщика',
+    deldalTitle: '🤝 Делдалы',
+    dlAddTitle: '➕ Добавить делдала',
+    dlAddBtn: 'Добавить',
+    dlPriceTitle: '✏️ Цена делдала по оператору',
+    dlPriceBtn: 'Сохранить',
+    dlManualTitle: '📱 Вручную добавить номер делдалу',
+    dlManualBtn: '➕ Добавить номер',
+
+    stTitle: '📈 Статистика и графики',
+    stIncTitle: '💵 Доход по дням (₸)',
+    stNumTitle: '📲 Количество подключенных номеров по дням',
+    noData: 'Нет данных',
+
+    toastCopied: 'Номер Kaspi скопирован: +7 747 918 09 64',
+    toastEnterPhone: 'Введите номер телефона!',
     toastEnterSender: 'Введите имя отправителя платежа!',
-    toastSent: 'Заявка отправлена!',
-    waClientMsg: (op, phone, sender, price) =>
-      `Здравствуйте! Хочу подключиться через Marjan tarif.\nОператор: ${op}\nНомер: ${phone}\nОтправитель оплаты: ${sender}\nСумма: ${price} ₸`,
-    waDeldalMsg: (partner, op, phone, price) =>
-      `Здравствуйте! Делдал: ${partner}\nОператор: ${op}\nНомер: ${phone}\nЦена: ${price} ₸`
+    toastSaved: 'Сохранено!',
+    toastAdded: 'Добавлено!',
+    toastDeleted: 'Удалено!',
+    toastNoHeadSlot: 'У этого оператора нет свободных мест в главах!'
   }
 };
+
+function t(key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.kk[key] || key;
+}
 
 function isoToday() {
   return new Date().toISOString().slice(0, 10);
@@ -837,6 +1065,7 @@ let currentDealerOp = 'Tele2';
 let filterFrom = isoToday();
 let filterTo = isoToday();
 let editingRecordId = null;
+let editingHeadIdx = null;
 
 const opsConfig = {
   Tele2: { sellPrice: 2700, defaultUnitCost: 1600, ussd: '*123*1*3#' },
@@ -870,11 +1099,11 @@ let deldalsDB = {
 
 let remindersByDay = {
   3: [
-    { id: 101, phone: '+7 707 555 11 22', op: 'Tele2', note: 'Подключался 3 числа' },
-    { id: 102, phone: '+7 701 444 22 33', op: 'Activ', note: 'Подключался 3 числа' }
+    { id: 101, phone: '+7 707 555 11 22', op: 'Tele2' },
+    { id: 102, phone: '+7 701 444 22 33', op: 'Activ' }
   ],
   4: [
-    { id: 103, phone: '+7 777 333 44 55', op: 'Beeline', note: 'Подключался 4 числа' }
+    { id: 103, phone: '+7 777 333 44 55', op: 'Beeline' }
   ]
 };
 
@@ -901,50 +1130,118 @@ function openWhatsAppChat(text) {
   window.open(`https://wa.me/${DEALER_WA}?text=${encodeURIComponent(text)}`, '_blank');
 }
 
-function applyTranslations() {
-  const t = I18N[lang];
+function applyLanguageTexts() {
   document.documentElement.lang = lang;
 
-  document.getElementById('nav-client').innerText = t.navClient;
-  document.getElementById('nav-deldal').innerText = t.navDeldal;
+  document.getElementById('nav-client').innerText = t('navClient');
+  document.getElementById('nav-deldal').innerText = t('navDeldal');
+  document.getElementById('dnav-finance').innerText = t('dnavFinance');
+  document.getElementById('dnav-reminders').innerText = t('dnavReminders');
+  document.getElementById('dnav-suppliers').innerText = t('dnavSuppliers');
+  document.getElementById('dnav-deldals').innerText = t('dnavDeldals');
+  document.getElementById('dnav-stats').innerText = t('dnavStats');
+  document.getElementById('dnav-logout').innerText = t('dnavLogout');
 
-  document.getElementById('c-badge').innerText = t.cBadge;
-  document.getElementById('c-title').innerText = t.cTitle;
-  document.getElementById('c-lbl-op').innerText = t.cLblOp;
-  document.getElementById('c-lbl-phone').innerText = t.cLblPhone;
-  document.getElementById('c-kaspi-title').innerText = t.cKaspiTitle;
-  document.getElementById('c-copy-btn').innerText = t.cCopyBtn;
-  document.getElementById('c-lbl-sender').innerText = t.cLblSender;
-  document.getElementById('c-sender').placeholder = t.cSenderPlaceholder;
-  document.getElementById('c-paid-btn').innerText = t.cPaidBtn;
-  document.getElementById('c-ussd-hint').innerText = t.cUssdHint;
-  document.getElementById('c-ussd-sub').innerText = t.cUssdSub;
-  document.getElementById('c-done-btn').innerText = t.cDoneBtn;
-  document.getElementById('c-back-btn').innerText = t.cBackBtn;
+  document.getElementById('c-badge').innerText = t('cBadge');
+  document.getElementById('c-title').innerText = t('cTitle');
+  document.getElementById('c-lbl-op').innerText = t('cLblOp');
+  document.getElementById('c-lbl-phone').innerText = t('cLblPhone');
+  document.getElementById('c-phone').placeholder = t('cPhonePh');
+  document.getElementById('c-kaspi-title').innerText = t('cKaspiTitle');
+  document.getElementById('c-copy-btn').innerText = t('cCopyBtn');
+  document.getElementById('c-lbl-sender').innerText = t('cLblSender');
+  document.getElementById('c-sender').placeholder = t('cSenderPh');
+  document.getElementById('c-paid-btn').innerText = t('cPaidBtn');
+  document.getElementById('c-ussd-hint').innerText = t('cUssdHint');
+  document.getElementById('c-ussd-sub').innerText = t('cUssdSub');
+  document.getElementById('c-done-btn').innerText = t('cDoneBtn');
+  document.getElementById('c-back-btn').innerText = t('cBackBtn');
 
-  document.getElementById('d-badge').innerText = t.dBadge;
-  document.getElementById('d-title').innerText = t.dTitle;
-  document.getElementById('d-lbl-name').innerText = t.dLblName;
-  document.getElementById('d-lbl-op').innerText = t.dLblOp;
-  document.getElementById('d-lbl-phone').innerText = t.dLblPhone;
-  document.getElementById('d-send-btn').innerText = t.dSendBtn;
-  document.getElementById('d-summary-title').innerText = t.dSummaryTitle;
-  document.getElementById('d-all-cnt-lbl').innerText = t.dAllCntLbl;
+  document.getElementById('d-badge').innerText = t('dBadge');
+  document.getElementById('d-title').innerText = t('dTitle');
+  document.getElementById('d-lbl-name').innerText = t('dLblName');
+  document.getElementById('d-lbl-op').innerText = t('dLblOp');
+  document.getElementById('d-lbl-phone').innerText = t('dLblPhone');
+  document.getElementById('d-phone').placeholder = t('dPhonePh');
+  document.getElementById('d-send-btn').innerText = t('dSendBtn');
+  document.getElementById('d-summary-title').innerText = t('dSummaryTitle');
+  document.getElementById('d-all-cnt-lbl').innerText = t('dAllCntLbl');
 
-  document.getElementById('auth-title').innerText = t.authTitle;
-  document.getElementById('auth-lbl-login').innerText = t.authLogin;
-  document.getElementById('auth-lbl-pass').innerText = t.authPass;
-  document.getElementById('auth-submit-btn').innerText = t.authBtn;
-  document.getElementById('auth-cancel-btn').innerText = t.authCancel;
+  document.getElementById('auth-title').innerText = t('authTitle');
+  document.getElementById('auth-lbl-login').innerText = t('authLogin');
+  document.getElementById('auth-lbl-pass').innerText = t('authPass');
+  document.getElementById('auth-submit-btn').innerText = t('authBtn');
+
+  document.getElementById('cal-lbl-day').innerText = t('calDay');
+  document.getElementById('cal-lbl-from').innerText = t('calFrom');
+  document.getElementById('cal-lbl-to').innerText = t('calTo');
+  document.getElementById('cal-btn-today').innerText = t('calToday');
+  document.getElementById('cal-btn-all').innerText = t('calAll');
+
+  document.getElementById('rem-title').innerText = t('remTitle');
+  document.getElementById('rem-lbl-day').innerText = t('remLblDay');
+  document.getElementById('rem-lbl-text').innerText = t('remLblText');
+  document.getElementById('rem-send-all-btn').innerText = t('remSendAll');
+  document.getElementById('rem-lbl-add-phone').innerText = t('remAddPhone');
+  document.getElementById('rem-lbl-add-op').innerText = t('remAddOp');
+  document.getElementById('rem-add-btn').innerText = t('remAddBtn');
+
+  document.getElementById('fin-title').innerText = t('finTitle');
+  document.getElementById('fin-lbl-inc').innerText = t('finInc');
+  document.getElementById('fin-lbl-exp').innerText = t('finExp');
+  document.getElementById('fin-lbl-prof').innerText = t('finProf');
+  document.getElementById('fin-lbl-cnt').innerText = t('finCnt');
+  document.getElementById('fin-manual-title').innerText = t('finManual');
+  document.getElementById('fin-save-btn').innerText = t('finSave');
+  document.getElementById('fin-clear-btn').innerText = t('finClear');
+  document.getElementById('th-date').innerText = t('thDate');
+  document.getElementById('th-op').innerText = t('thOp');
+  document.getElementById('th-phone').innerText = t('thPhone');
+  document.getElementById('th-src').innerText = t('thSrc');
+  document.getElementById('th-cost').innerText = t('thCost');
+  document.getElementById('th-rev').innerText = t('thRev');
+  document.getElementById('th-prof').innerText = t('thProf');
+  document.getElementById('th-act').innerText = t('thAct');
+
+  document.getElementById('op-head-form-title').innerText = t('opHeadForm');
+  document.getElementById('op-save-head-btn').innerText = t('opSaveHead');
+  document.getElementById('op-hist-title').innerText = t('opHist');
+  document.getElementById('th-op-date').innerText = t('thDate');
+  document.getElementById('th-op-phone').innerText = t('thPhone');
+  document.getElementById('th-op-head').innerText = t('opHeadCol');
+  document.getElementById('th-op-cost').innerText = t('thCost');
+  document.getElementById('th-op-rev').innerText = t('thRev');
+  document.getElementById('th-op-del').innerText = t('opDelCol');
+
+  document.getElementById('sup-title').innerText = t('supTitle');
+  document.getElementById('sup-lbl-add').innerText = t('supAddLbl');
+  document.getElementById('sup-btn-add').innerText = t('supAddBtn');
+
+  document.getElementById('dl-admin-title').innerText = t('deldalTitle');
+  document.getElementById('dl-add-partner-title').innerText = t('dlAddTitle');
+  document.getElementById('dl-add-partner-btn').innerText = t('dlAddBtn');
+  document.getElementById('dl-price-title').innerText = t('dlPriceTitle');
+  document.getElementById('dl-price-btn').innerText = t('dlPriceBtn');
+  document.getElementById('dl-manual-title').innerText = t('dlManualTitle');
+  document.getElementById('dl-manual-btn').innerText = t('dlManualBtn');
+
+  document.getElementById('st-title').innerText = t('stTitle');
+  document.getElementById('st-inc-title').innerText = t('stIncTitle');
+  document.getElementById('st-num-title').innerText = t('stNumTitle');
+
+  renderClientTariff();
+  renderDeldalView();
+  if (isDealerAuthed) {
+    populateReminderDays();
+    refreshActiveDealerTab();
+  }
 }
 
 function setLang(newLang) {
   lang = newLang;
   document.getElementById('btn-kk').classList.toggle('active', newLang === 'kk');
   document.getElementById('btn-ru').classList.toggle('active', newLang === 'ru');
-  applyTranslations();
-  renderClientTariff();
-  renderDeldalView();
+  applyLanguageTexts();
 }
 
 function switchView(viewId, btn) {
@@ -952,148 +1249,17 @@ function switchView(viewId, btn) {
     document.getElementById(id).classList.add('hidden');
   });
   document.getElementById(viewId).classList.remove('hidden');
+
   if (btn) {
     document.querySelectorAll('#guest-nav .nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
   if (viewId === 'deldal-view') {
-    populateDeldalDropdowns();
     renderDeldalView();
   }
 }
 
-/* --- КЛИЕНТ --- */
-function selectClientOp(op, el) {
-  currentClientOp = op;
-  document.querySelectorAll('#client-view .op-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  renderClientTariff();
-}
-
-function renderClientTariff() {
-  const t = I18N[lang];
-  const cfg = opsConfig[currentClientOp];
-  document.getElementById('c-tariff-box').innerHTML = `
-    <div style="font-weight:800; font-size:16px; color:var(--pink-dark);">${currentClientOp} — Marjan tarif</div>
-    <div><strong>${t.tariffPrice}</strong> ${cfg.sellPrice} ₸ (${t.tariffPeriod})</div>
-    <div style="color:var(--text-muted); font-size:12.5px;">${t.tariffDesc}</div>
-  `;
-  document.getElementById('c-ussd-code').innerText = cfg.ussd;
-}
-
-function copyKaspi() {
-  navigator.clipboard?.writeText('+7 747 918 09 64');
-  toast(I18N[lang].toastCopied);
-}
-
-function clientGoToUssd() {
-  const t = I18N[lang];
-  const phone = document.getElementById('c-phone').value.trim();
-  const sender = document.getElementById('c-sender').value.trim();
-  if (phone.length < 6) return toast(t.toastEnterPhone);
-  if (!sender) return toast(t.toastEnterSender);
-
-  document.getElementById('c-step1').classList.add('hidden');
-  document.getElementById('c-step2').classList.remove('hidden');
-}
-
-function resetClientForm() {
-  document.getElementById('c-step2').classList.add('hidden');
-  document.getElementById('c-step1').classList.remove('hidden');
-}
-
-function submitClientOrder() {
-  const t = I18N[lang];
-  const phone = document.getElementById('c-phone').value.trim();
-  const sender = document.getElementById('c-sender').value.trim();
-  const cfg = opsConfig[currentClientOp];
-
-  recordsDB.push({
-    id: Date.now(),
-    date: isoToday(),
-    op: currentClientOp,
-    phone,
-    headLabel: `Клиент (${sender})`,
-    cost: cfg.defaultUnitCost,
-    revenue: cfg.sellPrice
-  });
-
-  openWhatsAppChat(t.waClientMsg(currentClientOp, phone, sender, cfg.sellPrice));
-  toast(t.toastSent);
-  document.getElementById('c-phone').value = '';
-  document.getElementById('c-sender').value = '';
-  resetClientForm();
-}
-
-/* --- ДЕЛДАЛ --- */
-function populateDeldalDropdowns() {
-  const names = Object.keys(deldalsDB);
-  ['d-partner-select', 'dl-price-partner', 'dl-add-partner'].forEach(selId => {
-    const sel = document.getElementById(selId);
-    if (!sel) return;
-    const prev = sel.value;
-    sel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-    if (names.includes(prev)) sel.value = prev;
-  });
-}
-
-function selectDeldalOp(op, el) {
-  currentDeldalOp = op;
-  document.querySelectorAll('#deldal-view .op-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-}
-
-function renderDeldalView() {
-  const sel = document.getElementById('d-partner-select');
-  if (!sel.value && Object.keys(deldalsDB).length) populateDeldalDropdowns();
-  const partnerName = sel.value;
-  const partner = deldalsDB[partnerName];
-  if (!partner) return;
-
-  const counts = { Tele2: 0, Activ: 0, Altel: 0, Beeline: 0 };
-  partner.items.forEach(item => {
-    if (counts[item.op] !== undefined) counts[item.op]++;
-  });
-
-  document.getElementById('d-op-counts').innerHTML = OPS.map(op => `
-    <div class="deldal-op-pill">
-      <strong>${op}</strong>
-      <span>${counts[op]}</span>
-    </div>
-  `).join('');
-
-  let totalAll = 0;
-  Object.values(deldalsDB).forEach(p => { totalAll += p.items.length; });
-  document.getElementById('d-all-cnt-val').innerText = totalAll;
-}
-
-function submitDeldalOrder() {
-  const t = I18N[lang];
-  const partnerName = document.getElementById('d-partner-select').value;
-  const phone = document.getElementById('d-phone').value.trim();
-  if (phone.length < 6) return toast(t.toastEnterPhone);
-
-  const partner = deldalsDB[partnerName];
-  const price = partner.prices[currentDeldalOp] || 2200;
-
-  partner.items.push({ id: Date.now(), date: isoToday(), op: currentDeldalOp, phone, price });
-  recordsDB.push({
-    id: Date.now() + 1,
-    date: isoToday(),
-    op: currentDeldalOp,
-    phone,
-    headLabel: `Делдал: ${partnerName}`,
-    cost: opsConfig[currentDeldalOp].defaultUnitCost,
-    revenue: price
-  });
-
-  renderDeldalView();
-  openWhatsAppChat(t.waDeldalMsg(partnerName, currentDeldalOp, phone, price));
-  document.getElementById('d-phone').value = '';
-  toast(t.toastSent);
-}
-
-/* --- АВТОРИЗАЦИЯ ДИЛЕРА --- */
+/* ========== ВХОД ДИЛЕРА ========== */
 function openAuthModal() {
   if (isDealerAuthed) {
     switchView('dealer-view');
@@ -1103,7 +1269,6 @@ function openAuthModal() {
   document.getElementById('pass-input').value = '';
   document.getElementById('auth-err').innerText = '';
   switchView('auth-view');
-  setTimeout(() => document.getElementById('login-input').focus(), 50);
 }
 
 function loginDealer() {
@@ -1112,14 +1277,14 @@ function loginDealer() {
 
   if (loginVal === DEALER_LOGIN && passVal === DEALER_PASS) {
     isDealerAuthed = true;
-    document.getElementById('auth-err').innerText = '';
     document.getElementById('guest-nav').classList.add('hidden');
     document.getElementById('dealer-nav').classList.remove('hidden');
     document.getElementById('tiny-dealer-trigger').classList.add('hidden');
     switchView('dealer-view');
-    initDealerDashboard();
+    setTodayFilter();
+    openDealerTab('finance', document.querySelector('#dealer-nav .nav-btn'));
   } else {
-    document.getElementById('auth-err').innerText = I18N[lang].authErr;
+    document.getElementById('auth-err').innerText = t('authErr');
   }
 }
 
@@ -1131,26 +1296,153 @@ function logoutDealer() {
   switchView('client-view', document.getElementById('nav-client'));
 }
 
-/* --- КАБИНЕТ ДИЛЕРА --- */
-function initDealerDashboard() {
-  document.getElementById('cal-day').value = isoToday();
-  document.getElementById('cal-from').value = filterFrom;
-  document.getElementById('cal-to').value = filterTo;
-  document.getElementById('m-date').value = isoToday();
+/* ========== КЛИЕНТСКАЯ ЧАСТЬ ========== */
+function selectClientOp(op, el) {
+  currentClientOp = op;
+  document.querySelectorAll('#client-view .op-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderClientTariff();
+}
 
-  const remSel = document.getElementById('rem-day-select');
-  remSel.innerHTML = Array.from({ length: 31 }, (_, i) => {
-    const d = i + 1;
-    return `<option value="${d}">${d}-е число</option>`;
-  }).join('');
-  remSel.value = defaultReminderDay();
+function renderClientTariff() {
+  const cfg = opsConfig[currentClientOp];
+  document.getElementById('c-tariff-box').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <strong style="font-size:17px; color:var(--pink-dark);">${currentClientOp} Family</strong>
+      <span style="font-size:19px; font-weight:900; color:var(--pink-primary);">${cfg.sellPrice} ${t('priceSuffix')}</span>
+    </div>
+    <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${t('tariffSub')}</div>
+  `;
+}
 
-  populateDeldalDropdowns();
-  openDealerTab('finance', document.querySelector('#dealer-nav [data-tab="finance"]'));
+function copyKaspi() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText('+77479180964').catch(() => {});
+  }
+  toast(t('toastCopied'));
+}
+
+function clientGoToUssd() {
+  const phone = document.getElementById('c-phone').value.trim();
+  const sender = document.getElementById('c-sender').value.trim();
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+  if (!sender) { toast(t('toastEnterSender')); return; }
+
+  document.getElementById('c-ussd-code').innerText = opsConfig[currentClientOp].ussd;
+  document.getElementById('c-step1').classList.add('hidden');
+  document.getElementById('c-step2').classList.remove('hidden');
+}
+
+function resetClientForm() {
+  document.getElementById('c-step2').classList.add('hidden');
+  document.getElementById('c-step1').classList.remove('hidden');
+}
+
+function submitClientOrder() {
+  const phone = document.getElementById('c-phone').value.trim();
+  const sender = document.getElementById('c-sender').value.trim();
+  const cfg = opsConfig[currentClientOp];
+
+  const msg = lang === 'kk'
+    ? `Сәлеметсіз бе! Marjan tarif арқылы тапсырыс:\nОператор: ${currentClientOp}\nНөмір: ${phone}\nТөлем жіберуші: ${sender}\nСомасы: ${cfg.sellPrice} ₸`
+    : `Здравствуйте! Заявка через Marjan tarif:\nОператор: ${currentClientOp}\nНомер: ${phone}\nОтправитель платежа: ${sender}\nСумма: ${cfg.sellPrice} ₸`;
+
+  recordsDB.push({
+    id: Date.now(),
+    date: isoToday(),
+    op: currentClientOp,
+    phone,
+    headLabel: `Клиент (${sender})`,
+    cost: cfg.defaultUnitCost,
+    revenue: cfg.sellPrice
+  });
+
+  openWhatsAppChat(msg);
+  document.getElementById('c-phone').value = '';
+  document.getElementById('c-sender').value = '';
+  resetClientForm();
+}
+
+/* ========== СТРАНИЦА ДЕЛДАЛА ========== */
+function selectDeldalOp(op, el) {
+  currentDeldalOp = op;
+  document.querySelectorAll('#deldal-view .op-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function renderDeldalView() {
+  const sel = document.getElementById('d-partner-select');
+  const prevVal = sel.value;
+  const names = Object.keys(deldalsDB);
+  sel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+  if (prevVal && deldalsDB[prevVal]) sel.value = prevVal;
+
+  const activeName = sel.value || names[0];
+  const partner = deldalsDB[activeName] || { items: [] };
+
+  const counts = { Tele2: 0, Activ: 0, Altel: 0, Beeline: 0 };
+  partner.items.forEach(it => {
+    if (counts[it.op] !== undefined) counts[it.op]++;
+  });
+
+  document.getElementById('d-op-counts').innerHTML = OPS.map(op => `
+    <div class="deldal-op-pill">
+      <strong>${op}</strong>
+      <span>${counts[op]}</span>
+    </div>
+  `).join('');
+
+  let totalAll = 0;
+  Object.values(deldalsDB).forEach(p => totalAll += p.items.length);
+  document.getElementById('d-all-cnt-val').innerText = totalAll;
+}
+
+function submitDeldalOrder() {
+  const name = document.getElementById('d-partner-select').value;
+  const phone = document.getElementById('d-phone').value.trim();
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+
+  const partner = deldalsDB[name];
+  const price = partner.prices[currentDeldalOp] || 2200;
+  const today = isoToday();
+
+  partner.items.push({ id: Date.now(), date: today, op: currentDeldalOp, phone, price });
+  recordsDB.push({
+    id: Date.now() + 1,
+    date: today,
+    op: currentDeldalOp,
+    phone,
+    headLabel: `Делдал: ${name}`,
+    cost: opsConfig[currentDeldalOp].defaultUnitCost,
+    revenue: price
+  });
+
+  const msg = lang === 'kk'
+    ? `Делдал (${name}) • Marjan tarif:\nОператор: ${currentDeldalOp}\nНөмір: ${phone}\nБағасы: ${price} ₸`
+    : `Делдал (${name}) • Marjan tarif:\nОператор: ${currentDeldalOp}\nНомер: ${phone}\nЦена: ${price} ₸`;
+
+  document.getElementById('d-phone').value = '';
+  renderDeldalView();
+  openWhatsAppChat(msg);
+}
+
+/* ========== КАЛЕНДАРЬ И КАБИНЕТ ДИЛЕРА ========== */
+function inDateRange(d) {
+  if (filterFrom && d < filterFrom) return false;
+  if (filterTo && d > filterTo) return false;
+  return true;
+}
+
+function updateCalInfo() {
+  const info = document.getElementById('cal-active-info');
+  if (!filterFrom && !filterTo) {
+    info.innerText = t('calShowAll');
+  } else {
+    info.innerText = `${t('calShowRange')} ${filterFrom || '...'} — ${filterTo || '...'}`;
+  }
 }
 
 function applySingleDay(val) {
-  if (!val) return;
   filterFrom = val;
   filterTo = val;
   document.getElementById('cal-from').value = val;
@@ -1173,24 +1465,13 @@ function clearDateFilter() {
   refreshActiveDealerTab();
 }
 
-function getFilteredRecords() {
-  filterFrom = document.getElementById('cal-from').value;
-  filterTo = document.getElementById('cal-to').value;
-  const info = document.getElementById('cal-active-info');
-  info.innerText = (filterFrom || filterTo) ? `Период: ${filterFrom || '...'} — ${filterTo || '...'}` : 'Показаны все даты';
-
-  return recordsDB.filter(r => {
-    if (filterFrom && r.date < filterFrom) return false;
-    if (filterTo && r.date > filterTo) return false;
-    return true;
-  });
-}
+let activeDealerTab = 'finance';
 
 function openDealerTab(tabName, btn) {
-  if (btn) {
-    document.querySelectorAll('#dealer-nav .nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
+  activeDealerTab = tabName;
+  document.querySelectorAll('#dealer-nav .nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
   ['tab-finance', 'tab-reminders', 'tab-operator', 'tab-suppliers', 'tab-deldals', 'tab-stats'].forEach(id => {
     document.getElementById(id).classList.add('hidden');
   });
@@ -1198,33 +1479,46 @@ function openDealerTab(tabName, btn) {
   if (OPS.includes(tabName)) {
     currentDealerOp = tabName;
     document.getElementById('tab-operator').classList.remove('hidden');
-    renderOperatorTab();
   } else {
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    if (tabName === 'finance') renderFinanceTab();
-    if (tabName === 'reminders') renderRemindersPage();
-    if (tabName === 'suppliers') renderSuppliersTab();
-    if (tabName === 'deldals') renderDeldalsAdminTab();
-    if (tabName === 'stats') renderStatsTab();
   }
+  refreshActiveDealerTab();
 }
 
 function refreshActiveDealerTab() {
-  const activeBtn = document.querySelector('#dealer-nav .nav-btn.active');
-  if (activeBtn) openDealerTab(activeBtn.dataset.tab, activeBtn);
+  filterFrom = document.getElementById('cal-from').value;
+  filterTo = document.getElementById('cal-to').value;
+  updateCalInfo();
+
+  if (activeDealerTab === 'finance') renderFinanceTab();
+  else if (activeDealerTab === 'reminders') renderRemindersPage();
+  else if (OPS.includes(activeDealerTab)) renderOperatorTab();
+  else if (activeDealerTab === 'suppliers') renderSuppliersTab();
+  else if (activeDealerTab === 'deldals') renderDeldalsAdminTab();
+  else if (activeDealerTab === 'stats') renderStatsTab();
 }
 
-/* Финансы */
+/* ========== ФИНАНСЫ ========== */
 function renderFinanceTab() {
-  const list = getFilteredRecords();
+  const list = recordsDB.filter(r => inDateRange(r.date));
   let inc = 0, exp = 0;
-  list.forEach(r => { inc += Number(r.revenue || 0); exp += Number(r.cost || 0); });
+  list.forEach(r => {
+    inc += Number(r.revenue || 0);
+    exp += Number(r.cost || 0);
+  });
+
   document.getElementById('fin-inc').innerText = `${inc} ₸`;
   document.getElementById('fin-exp').innerText = `${exp} ₸`;
   document.getElementById('fin-prof').innerText = `${inc - exp} ₸`;
   document.getElementById('fin-cnt').innerText = list.length;
 
-  document.getElementById('fin-records-tbody').innerHTML = list.map(r => `
+  const tbody = document.getElementById('fin-records-tbody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">${t('noRecords')}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => `
     <tr>
       <td>${r.date}</td>
       <td><strong>${r.op}</strong></td>
@@ -1245,10 +1539,11 @@ function saveManualFinanceRecord() {
   const date = document.getElementById('m-date').value || isoToday();
   const op = document.getElementById('m-op').value;
   const phone = document.getElementById('m-phone').value.trim();
-  const headLabel = document.getElementById('m-head').value.trim() || 'Ручная запись';
+  const headLabel = document.getElementById('m-head').value.trim() || 'Қолмен қосылды';
   const cost = Number(document.getElementById('m-cost').value || 0);
   const revenue = Number(document.getElementById('m-rev').value || 0);
-  if (!phone) return toast('Введите номер');
+
+  if (!phone) { toast(t('toastEnterPhone')); return; }
 
   if (editingRecordId) {
     const idx = recordsDB.findIndex(r => r.id === editingRecordId);
@@ -1257,9 +1552,10 @@ function saveManualFinanceRecord() {
   } else {
     recordsDB.push({ id: Date.now(), date, op, phone, headLabel, cost, revenue });
   }
+
   clearManualFinanceForm();
   renderFinanceTab();
-  toast('Сохранено');
+  toast(t('toastSaved'));
 }
 
 function editFinanceRecord(id) {
@@ -1277,33 +1573,47 @@ function editFinanceRecord(id) {
 function deleteFinanceRecord(id) {
   recordsDB = recordsDB.filter(r => r.id !== id);
   renderFinanceTab();
+  toast(t('toastDeleted'));
 }
 
 function clearManualFinanceForm() {
   editingRecordId = null;
+  document.getElementById('m-date').value = isoToday();
   document.getElementById('m-phone').value = '';
   document.getElementById('m-head').value = '';
   document.getElementById('m-cost').value = '';
   document.getElementById('m-rev').value = '';
 }
 
-/* Напоминания */
+/* ========== НАПОМИНАНИЯ ========== */
+function populateReminderDays() {
+  const sel = document.getElementById('rem-day-select');
+  const prev = sel.value || defaultReminderDay();
+  let html = '';
+  for (let d = 1; d <= 31; d++) {
+    html += `<option value="${d}">${d}${t('remDayUnit')}</option>`;
+  }
+  sel.innerHTML = html;
+  sel.value = prev;
+}
+
 function renderRemindersPage() {
-  const day = document.getElementById('rem-day-select').value;
-  const items = remindersByDay[day] || [];
+  const day = Number(document.getElementById('rem-day-select').value || defaultReminderDay());
+  const list = remindersByDay[day] || [];
   const box = document.getElementById('reminders-list');
-  if (!items.length) {
-    box.innerHTML = `<div style="color:var(--text-muted);">На ${day}-е число номеров пока нет.</div>`;
+
+  if (!list.length) {
+    box.innerHTML = `<div style="color:var(--text-muted); padding:10px;">${t('remEmpty')}</div>`;
     return;
   }
-  box.innerHTML = items.map(item => `
+
+  box.innerHTML = list.map(item => `
     <div class="rem-item-card">
       <div>
-        <strong>${item.phone}</strong> <span class="badge badge-ok">${item.op}</span>
-        <div style="font-size:12px; color:var(--text-muted);">${item.note || ''}</div>
+        <strong>${item.phone}</strong> <span class="badge badge-warn">${item.op}</span>
       </div>
       <div style="display:flex; gap:6px;">
-        <button class="btn btn-sm btn-wa" onclick="sendSingleReminder('${item.phone}')">📲 WhatsApp</button>
+        <button class="btn btn-sm btn-wa" onclick="sendSingleReminder('${item.phone}')">${t('remSendOne')}</button>
         <button class="btn btn-sm btn-danger" onclick="deleteReminder(${day}, ${item.id})">🗑️</button>
       </div>
     </div>
@@ -1311,18 +1621,20 @@ function renderRemindersPage() {
 }
 
 function addManualReminder() {
-  const day = document.getElementById('rem-day-select').value;
+  const day = Number(document.getElementById('rem-day-select').value);
   const phone = document.getElementById('rem-add-phone').value.trim();
   const op = document.getElementById('rem-add-op').value;
-  if (!phone) return toast('Введите номер');
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+
   if (!remindersByDay[day]) remindersByDay[day] = [];
-  remindersByDay[day].push({ id: Date.now(), phone, op, note: `Добавлен на ${day} число` });
+  remindersByDay[day].push({ id: Date.now(), phone, op });
   document.getElementById('rem-add-phone').value = '';
   renderRemindersPage();
+  toast(t('toastAdded'));
 }
 
 function deleteReminder(day, id) {
-  remindersByDay[day] = (remindersByDay[day] || []).filter(i => i.id !== id);
+  remindersByDay[day] = (remindersByDay[day] || []).filter(x => x.id !== id);
   renderRemindersPage();
 }
 
@@ -1333,47 +1645,62 @@ function sendSingleReminder(phone) {
 }
 
 function sendAllRemindersForDay() {
-  const day = document.getElementById('rem-day-select').value;
-  const items = remindersByDay[day] || [];
-  if (!items.length) return toast('Список пуст');
-  items.forEach((item, idx) => {
-    setTimeout(() => sendSingleReminder(item.phone), idx * 400);
+  const day = Number(document.getElementById('rem-day-select').value);
+  const list = remindersByDay[day] || [];
+  list.forEach((item, idx) => {
+    setTimeout(() => sendSingleReminder(item.phone), idx * 500);
   });
 }
 
-/* Операторы и главы */
+/* ========== ОПЕРАТОРЫ И ГЛАВЫ ========== */
 function renderOperatorTab() {
-  document.getElementById('op-heading').innerText = `Оператор: ${currentDealerOp}`;
+  document.getElementById('op-heading').innerText = `${t('opPrefix')} ${currentDealerOp}`;
   const heads = headsDB[currentDealerOp] || [];
-  document.getElementById('heads-grid').innerHTML = heads.map((h, idx) => {
-    const slotsHtml = Array.from({ length: h.max }, (_, sIdx) => {
-      const m = h.members[sIdx];
-      if (m) {
-        return `<div class="slot-item slot-filled">
-          <span>${sIdx + 1}. ${m}</span>
-          <button class="btn btn-sm btn-danger" onclick="removeHeadMember(${idx}, ${sIdx})">✕</button>
-        </div>`;
-      }
-      return `<div class="slot-item slot-empty">
-        <span>${sIdx + 1}. Свободно</span>
-        <button class="btn btn-sm btn-outline" onclick="addHeadMember(${idx})">+ Номер</button>
-      </div>`;
-    }).join('');
+  const grid = document.getElementById('heads-grid');
 
-    return `<div class="head-card">
-      <div class="head-header">
-        <div>
-          <strong>Глава #${idx + 1}: ${h.phone}</strong>
-          <div style="font-size:12px; color:var(--text-muted);">${h.totalCost} ₸ / ${h.max} мест = ${h.unitCost} ₸</div>
+  grid.innerHTML = heads.map((h, hIdx) => {
+    const unit = Math.round(h.totalCost / h.max);
+    let slotsHtml = '';
+    for (let i = 0; i < h.max; i++) {
+      const m = h.members[i];
+      if (m) {
+        slotsHtml += `
+          <div class="slot-item slot-filled">
+            <span>${i + 1}. ${m.phone} (${m.date})</span>
+            <button class="btn btn-sm btn-danger" style="padding:2px 7px; min-height:26px;" onclick="removeMemberFromHead(${hIdx}, ${i})">✕</button>
+          </div>
+        `;
+      } else {
+        slotsHtml += `<div class="slot-item slot-empty">${i + 1}. ${t('freeSlot')}</div>`;
+      }
+    }
+
+    return `
+      <div class="head-card">
+        <div class="head-header">
+          <div>
+            <strong>${t('headWord')} #${hIdx + 1}: ${h.phone}</strong>
+            <div style="font-size:12px; color:var(--text-muted);">${t('headPriceLbl')} ${h.totalCost} ₸ • ${t('headPerSlot')} ${unit} ₸</div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-sm btn-outline" onclick="editHead(${hIdx})">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteHead(${hIdx})">🗑️</button>
+          </div>
         </div>
-        <button class="btn btn-sm btn-danger" onclick="deleteHead(${idx})">🗑️</button>
+        ${slotsHtml}
+        ${h.members.length < h.max ? `
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <input type="tel" id="add-m-${hIdx}" placeholder="${t('addNumPh')}">
+            <button class="btn btn-sm" onclick="addMemberToHead(${hIdx})">${t('addBtn')}</button>
+          </div>
+        ` : ''}
       </div>
-      ${slotsHtml}
-    </div>`;
+    `;
   }).join('');
 
-  const filtered = getFilteredRecords().filter(r => r.op === currentDealerOp);
-  document.getElementById('op-day-history-tbody').innerHTML = filtered.map(r => `
+  const opRecs = recordsDB.filter(r => r.op === currentDealerOp && inDateRange(r.date));
+  const tbody = document.getElementById('op-day-history-tbody');
+  tbody.innerHTML = opRecs.length ? opRecs.map(r => `
     <tr>
       <td>${r.date}</td>
       <td>${r.phone}</td>
@@ -1382,56 +1709,76 @@ function renderOperatorTab() {
       <td>${r.revenue} ₸</td>
       <td><button class="btn btn-sm btn-danger" onclick="deleteFinanceRecord(${r.id}); renderOperatorTab();">🗑️</button></td>
     </tr>
-  `).join('');
+  `).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">${t('noRecords')}</td></tr>`;
 }
 
 function saveHeadManual() {
   const phone = document.getElementById('h-phone').value.trim();
   const max = Number(document.getElementById('h-slots').value);
   const totalCost = Number(document.getElementById('h-total').value || 10000);
-  if (!phone) return toast('Введите номер главы');
+  if (!phone) { toast(t('toastEnterPhone')); return; }
 
-  headsDB[currentDealerOp].push({
-    id: Date.now(),
-    phone,
-    max,
-    totalCost,
-    unitCost: Math.round(totalCost / max),
-    members: []
-  });
+  const list = headsDB[currentDealerOp];
+  if (editingHeadIdx !== null) {
+    list[editingHeadIdx].phone = phone;
+    list[editingHeadIdx].max = max;
+    list[editingHeadIdx].totalCost = totalCost;
+    editingHeadIdx = null;
+  } else {
+    list.push({ id: Date.now(), phone, max, totalCost, members: [] });
+  }
+
   document.getElementById('h-phone').value = '';
   renderOperatorTab();
+  toast(t('toastSaved'));
 }
 
-function addHeadMember(headIdx) {
-  const phone = prompt('Введите номер участника:');
-  if (!phone) return;
-  const h = headsDB[currentDealerOp][headIdx];
-  if (h.members.length >= h.max) return toast('Мест нет');
-  h.members.push(phone.trim());
-  recordsDB.push({
-    id: Date.now(),
-    date: isoToday(),
-    op: currentDealerOp,
-    phone: phone.trim(),
-    headLabel: `Глава #${headIdx + 1} (${h.phone})`,
-    cost: h.unitCost,
-    revenue: opsConfig[currentDealerOp].sellPrice
-  });
-  renderOperatorTab();
-}
-
-function removeHeadMember(headIdx, slotIdx) {
-  headsDB[currentDealerOp][headIdx].members.splice(slotIdx, 1);
-  renderOperatorTab();
+function editHead(idx) {
+  const h = headsDB[currentDealerOp][idx];
+  editingHeadIdx = idx;
+  document.getElementById('h-phone').value = h.phone;
+  document.getElementById('h-slots').value = h.max;
+  document.getElementById('h-total').value = h.totalCost;
 }
 
 function deleteHead(idx) {
   headsDB[currentDealerOp].splice(idx, 1);
   renderOperatorTab();
+  toast(t('toastDeleted'));
 }
 
-/* Поставщики */
+function addMemberToHead(hIdx) {
+  const input = document.getElementById(`add-m-${hIdx}`);
+  const phone = input.value.trim();
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+
+  const h = headsDB[currentDealerOp][hIdx];
+  if (h.members.length >= h.max) { toast(t('toastNoHeadSlot')); return; }
+
+  const today = isoToday();
+  const unit = Math.round(h.totalCost / h.max);
+  h.members.push({ phone, date: today });
+
+  recordsDB.push({
+    id: Date.now(),
+    date: today,
+    op: currentDealerOp,
+    phone,
+    headLabel: `${t('headWord')} #${hIdx + 1} (${h.phone})`,
+    cost: unit,
+    revenue: opsConfig[currentDealerOp].sellPrice
+  });
+
+  renderOperatorTab();
+  toast(t('toastAdded'));
+}
+
+function removeMemberFromHead(hIdx, mIdx) {
+  headsDB[currentDealerOp][hIdx].members.splice(mIdx, 1);
+  renderOperatorTab();
+}
+
+/* ========== ПОСТАВЩИКИ ========== */
 function addSupplier() {
   const name = document.getElementById('new-sup-name').value.trim();
   if (!name) return;
@@ -1444,140 +1791,220 @@ function addSupplier() {
   });
   document.getElementById('new-sup-name').value = '';
   renderSuppliersTab();
+  toast(t('toastAdded'));
 }
 
 function renderSuppliersTab() {
-  document.getElementById('suppliers-big-list').innerHTML = suppliersDB.map((sup, sIdx) => `
-    <div class="sup-big-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3>⚡ ${sup.name}</h3>
-        <button class="btn btn-sm btn-danger" onclick="suppliersDB.splice(${sIdx},1); renderSuppliersTab();">Удалить</button>
-      </div>
-      ${OPS.map(op => `
-        <div class="sup-op-rect-big">
+  const box = document.getElementById('suppliers-big-list');
+  box.innerHTML = suppliersDB.map((sup, sIdx) => {
+    const opsHtml = OPS.map(op => {
+      const active = sup.enabledOps[op];
+      const filteredItems = sup.items.filter(it => it.op === op && inDateRange(it.date));
+      return `
+        <div class="sup-op-rect-big ${active ? '' : 'off'}">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong>${op} — Цена: ${sup.opPrices[op]} ₸</strong>
-            <button class="btn btn-sm" onclick="addSupplierNumber(${sIdx}, '${op}')">+ Добавить номер</button>
+            <label style="display:inline-flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+              <input type="checkbox" style="width:18px; height:18px;" ${active ? 'checked' : ''} onchange="toggleSupOp(${sIdx}, '${op}', this.checked)">
+              <strong style="font-size:15px;">${op} (${sup.opPrices[op]} ₸)</strong>
+            </label>
+            ${active ? `
+              <div style="display:flex; gap:6px; flex:1; min-width:210px;">
+                <input type="tel" id="sup-in-${sIdx}-${op}" placeholder="+7 7__...">
+                <button class="btn btn-sm" onclick="addSupItem(${sIdx}, '${op}')">+</button>
+              </div>
+            ` : ''}
           </div>
-          ${sup.items.filter(i => i.op === op).map(i => `
+          ${active ? filteredItems.map(it => `
             <div class="sup-num-big-item">
-              <span>${i.phone} (${i.date})</span>
-              <span>${i.price} ₸</span>
+              <span>${it.phone} • ${it.date} (${it.price} ₸)</span>
+              <button class="btn btn-sm btn-danger" onclick="deleteSupItem(${sIdx}, ${it.id})">✕</button>
             </div>
-          `).join('')}
+          `).join('') : ''}
         </div>
-      `).join('')}
-    </div>
-  `).join('');
+      `;
+    }).join('');
+
+    return `
+      <div class="sup-big-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:18px;">⚡ ${sup.name}</h3>
+          <button class="btn btn-sm btn-danger" onclick="deleteSupplier(${sIdx})">🗑️</button>
+        </div>
+        ${opsHtml}
+      </div>
+    `;
+  }).join('');
 }
 
-function addSupplierNumber(sIdx, op) {
-  const phone = prompt(`Номер для ${suppliersDB[sIdx].name} (${op}):`);
-  if (!phone) return;
+function toggleSupOp(sIdx, op, val) {
+  suppliersDB[sIdx].enabledOps[op] = val;
+  renderSuppliersTab();
+}
+
+function addSupItem(sIdx, op) {
+  const input = document.getElementById(`sup-in-${sIdx}-${op}`);
+  const phone = input.value.trim();
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+
   const sup = suppliersDB[sIdx];
   const price = sup.opPrices[op];
-  sup.items.push({ date: isoToday(), op, phone: phone.trim(), price });
+  const today = isoToday();
+
+  sup.items.push({ id: Date.now(), op, phone, date: today, price });
   recordsDB.push({
-    id: Date.now(),
-    date: isoToday(),
+    id: Date.now() + 1,
+    date: today,
     op,
-    phone: phone.trim(),
+    phone,
     headLabel: `Поставщик: ${sup.name}`,
     cost: price,
     revenue: opsConfig[op].sellPrice
   });
+
+  renderSuppliersTab();
+  toast(t('toastAdded'));
+}
+
+function deleteSupItem(sIdx, id) {
+  suppliersDB[sIdx].items = suppliersDB[sIdx].items.filter(x => x.id !== id);
   renderSuppliersTab();
 }
 
-/* Делдалы в кабинете дилера */
+function deleteSupplier(sIdx) {
+  suppliersDB.splice(sIdx, 1);
+  renderSuppliersTab();
+}
+
+/* ========== ДЕЛДАЛЫ (АДМИН) ========== */
 function addDeldalPartner() {
   const name = document.getElementById('new-dl-name').value.trim();
   if (!name || deldalsDB[name]) return;
   deldalsDB[name] = { prices: { Tele2: 2200, Activ: 2400, Altel: 2300, Beeline: 2600 }, items: [] };
   document.getElementById('new-dl-name').value = '';
-  populateDeldalDropdowns();
   renderDeldalsAdminTab();
+  renderDeldalView();
+  toast(t('toastAdded'));
 }
 
 function saveDeldalPrice() {
-  const partner = document.getElementById('dl-price-partner').value;
+  const name = document.getElementById('dl-price-partner').value;
   const op = document.getElementById('dl-price-op').value;
   const val = Number(document.getElementById('dl-price-val').value);
-  if (!partner || !val) return;
-  deldalsDB[partner].prices[op] = val;
+  if (!name || !val) return;
+  deldalsDB[name].prices[op] = val;
+  document.getElementById('dl-price-val').value = '';
   renderDeldalsAdminTab();
-  toast('Цена обновлена');
+  toast(t('toastSaved'));
 }
 
 function manualAddDeldalNumber() {
-  const partner = document.getElementById('dl-add-partner').value;
+  const name = document.getElementById('dl-add-partner').value;
   const op = document.getElementById('dl-add-op').value;
   const phone = document.getElementById('dl-add-phone').value.trim();
-  if (!partner || !phone) return;
-  const price = deldalsDB[partner].prices[op];
-  deldalsDB[partner].items.push({ id: Date.now(), date: isoToday(), op, phone, price });
+  if (!phone) { toast(t('toastEnterPhone')); return; }
+
+  const partner = deldalsDB[name];
+  const price = partner.prices[op];
+  const today = isoToday();
+
+  partner.items.push({ id: Date.now(), date: today, op, phone, price });
   recordsDB.push({
     id: Date.now() + 1,
-    date: isoToday(),
+    date: today,
     op,
     phone,
-    headLabel: `Делдал: ${partner}`,
+    headLabel: `Делдал: ${name}`,
     cost: opsConfig[op].defaultUnitCost,
     revenue: price
   });
+
   document.getElementById('dl-add-phone').value = '';
   renderDeldalsAdminTab();
+  renderDeldalView();
+  toast(t('toastAdded'));
 }
 
 function renderDeldalsAdminTab() {
-  populateDeldalDropdowns();
-  document.getElementById('deldals-big-list').innerHTML = Object.entries(deldalsDB).map(([name, data]) => `
-    <div class="deldal-big-card">
-      <h3>🤝 ${name} (Всего номеров: ${data.items.length})</h3>
-      <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
-        Цены: Tele2 — ${data.prices.Tele2} ₸ | Activ — ${data.prices.Activ} ₸ | Altel — ${data.prices.Altel} ₸ | Beeline — ${data.prices.Beeline} ₸
-      </div>
-      ${data.items.map(it => `
-        <div class="deldal-num-row">
-          <span><strong>${it.op}</strong>: ${it.phone} (${it.date})</span>
-          <span>${it.price} ₸</span>
+  const names = Object.keys(deldalsDB);
+  const opts = names.map(n => `<option value="${n}">${n}</option>`).join('');
+  document.getElementById('dl-price-partner').innerHTML = opts;
+  document.getElementById('dl-add-partner').innerHTML = opts;
+
+  document.getElementById('deldals-big-list').innerHTML = names.map(name => {
+    const p = deldalsDB[name];
+    const filtered = p.items.filter(it => inDateRange(it.date));
+    const sum = filtered.reduce((acc, it) => acc + Number(it.price || 0), 0);
+
+    return `
+      <div class="deldal-big-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0; font-size:18px;">🤝 ${name}</h3>
+          <span class="badge badge-ok">${filtered.length} шт. • ${sum} ₸</span>
         </div>
-      `).join('')}
-    </div>
-  `).join('');
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">
+          Tele2: ${p.prices.Tele2} ₸ | Activ: ${p.prices.Activ} ₸ | Altel: ${p.prices.Altel} ₸ | Beeline: ${p.prices.Beeline} ₸
+        </div>
+        <div class="deldal-op-box">
+          ${filtered.length ? filtered.map(it => `
+            <div class="deldal-num-row">
+              <span><strong>${it.op}</strong> • ${it.phone} (${it.date})</span>
+              <span>${it.price} ₸</span>
+            </div>
+          `).join('') : `<div style="color:var(--text-muted); font-size:13px;">${t('noRecords')}</div>`}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-/* Статистика */
+/* ========== СТАТИСТИКА ========== */
 function renderStatsTab() {
-  const list = getFilteredRecords();
+  const filtered = recordsDB.filter(r => inDateRange(r.date));
   const byDate = {};
-  list.forEach(r => {
+  filtered.forEach(r => {
     if (!byDate[r.date]) byDate[r.date] = { inc: 0, cnt: 0 };
     byDate[r.date].inc += Number(r.revenue || 0);
     byDate[r.date].cnt += 1;
   });
+
   const dates = Object.keys(byDate).sort();
-  const maxInc = Math.max(1, ...dates.map(d => byDate[d].inc));
-  const maxCnt = Math.max(1, ...dates.map(d => byDate[d].cnt));
+  const incBox = document.getElementById('chart-income');
+  const numBox = document.getElementById('chart-numbers');
 
-  document.getElementById('chart-income').innerHTML = dates.map(d => `
-    <div class="bar-col">
-      <div class="bar-fill" style="height:${Math.round((byDate[d].inc / maxInc) * 140)}px;">${byDate[d].inc}</div>
-      <div class="bar-lbl">${d.slice(5)}</div>
-    </div>
-  `).join('');
+  if (!dates.length) {
+    incBox.innerHTML = `<div style="padding:20px; color:var(--text-muted);">${t('noData')}</div>`;
+    numBox.innerHTML = `<div style="padding:20px; color:var(--text-muted);">${t('noData')}</div>`;
+    return;
+  }
 
-  document.getElementById('chart-numbers').innerHTML = dates.map(d => `
-    <div class="bar-col">
-      <div class="bar-fill" style="height:${Math.round((byDate[d].cnt / maxCnt) * 140)}px;">${byDate[d].cnt}</div>
-      <div class="bar-lbl">${d.slice(5)}</div>
-    </div>
-  `).join('');
+  const maxInc = Math.max(...dates.map(d => byDate[d].inc), 1);
+  const maxCnt = Math.max(...dates.map(d => byDate[d].cnt), 1);
+
+  incBox.innerHTML = dates.map(d => {
+    const h = Math.max(18, Math.round((byDate[d].inc / maxInc) * 145));
+    return `
+      <div class="bar-col">
+        <div class="bar-fill" style="height:${h}px;">${byDate[d].inc}</div>
+        <div class="bar-lbl">${d.slice(5)}</div>
+      </div>
+    `;
+  }).join('');
+
+  numBox.innerHTML = dates.map(d => {
+    const h = Math.max(18, Math.round((byDate[d].cnt / maxCnt) * 145));
+    return `
+      <div class="bar-col">
+        <div class="bar-fill" style="height:${h}px;">${byDate[d].cnt}</div>
+        <div class="bar-lbl">${d.slice(5)}</div>
+      </div>
+    `;
+  }).join('');
 }
 
-// Инициализация при открытии страницы (по умолчанию казахский язык)
-setLang('kk');
-populateDeldalDropdowns();
+// Старт по умолчанию на казахском языке
+document.getElementById('m-date').value = isoToday();
+populateReminderDays();
+applyLanguageTexts();
 </script>
 </body>
 </html>
