@@ -407,6 +407,28 @@ input:focus, select:focus, textarea:focus {
   line-height: 1.45;
 }
 
+.waiting-box {
+  background: #fff9db;
+  border: 2px solid #fcc419;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.waiting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border: 1px solid #ffe066;
+  padding: 8px 10px;
+  border-radius: 9px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #9c6200;
+  gap: 8px;
+}
+
 .rem-item-card {
   background: #fff9fc;
   border: 2px solid var(--pink-soft);
@@ -442,6 +464,20 @@ input:focus, select:focus, textarea:focus {
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 16px;
+}
+.sup-summary-strip {
+  background: #fff0f6;
+  border: 1.5px solid var(--pink-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 700;
 }
 .sup-op-rect-big {
   background: #fff9fc;
@@ -734,7 +770,7 @@ th { background: var(--pink-light); color: var(--pink-accent); }
   <!-- 4. КАБИНЕТ ДИЛЕРА -->
   <div id="dealer-view" class="hidden">
 
-    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ (СИНХРОНИЗАЦИЯ + ПОЛНЫЙ ИМПОРТ + СКАЧИВАНИЕ) -->
+    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ -->
     <div class="gsheet-bar">
       <div class="gsheet-controls">
         <strong style="color:#2b8a3e; font-size:13.5px;" id="gs-title">📊 Google Таблица:</strong>
@@ -831,10 +867,10 @@ th { background: var(--pink-light); color: var(--pink-accent); }
               <option>Tele2</option><option>Activ</option><option>Altel</option><option>Beeline</option>
             </select>
             <input type="tel" id="m-phone" placeholder="Нөмір (+7...)">
-            <input type="text" id="m-head" placeholder="Басшы / дереккөз">
+            <input type="text" id="m-head" placeholder="Басшы / дереккөз (бос қалса автоматты бөлінеді)">
           </div>
           <div class="grid-4" style="margin-bottom:0;">
-            <input type="number" id="m-cost" placeholder="Шығын (₸)">
+            <input type="number" id="m-cost" placeholder="Шығын (₸, автоматты)">
             <input type="number" id="m-rev" placeholder="Табыс (₸)">
             <button class="btn btn-sm" id="fin-save-btn" onclick="saveManualFinanceRecord()">💾 Сақтау</button>
             <button class="btn btn-sm btn-outline" id="fin-clear-btn" onclick="clearManualFinanceForm()">Тазалау</button>
@@ -880,6 +916,9 @@ th { background: var(--pink-light); color: var(--pink-accent); }
           </div>
         </div>
       </div>
+
+      <!-- ОЧЕРЕДЬ ОЖИДАНИЯ (если нет мест в главах и поставщик отключен) -->
+      <div id="op-waiting-container"></div>
 
       <div class="heads-grid" id="heads-grid"></div>
 
@@ -1015,7 +1054,7 @@ const I18N = {
     gsSyncedOk: 'Google Таблицаға жіберілді!',
     gsImportedOk: 'Барлық бөлімдерге сәтті импортталды (жаңа):',
     gsImportedDup: 'Қайталанғандар өткізілді:',
-    gsImportEmpty: 'Файлдан жаңа жазбалар табылмады. Google Таблицаны CSV (.csv) форматта жүктеп таңдаңыз.',
+    gsImportEmpty: 'Файлдан жаңа жазбалар табылмады.',
 
     cBadge: '🟢 Орындар 24/7 бар',
     cTitle: 'Отбасылық тарифке қосылу',
@@ -1101,10 +1140,13 @@ const I18N = {
     freeSlot: 'Бос орын',
     addNumPh: '+7 7__... нөмір қосу',
     addBtn: 'Қосу',
+    waitingTitle: '⏳ Жаңа басшыны күтіп тұрған нөмірлер (орын жоқ, поставщик өшірулі):',
 
-    supTitle: '⚡ Поставщиктер (бағасын өзгертуге болады)',
+    supTitle: '⚡ Поставщиктер (орын біткенде автоматты түрде осында түседі)',
     supAddLbl: 'Поставщик қосу:',
     supAddBtn: '➕ Поставщик қосу',
+    supPeriodTotal: 'Кезеңдегі барлығы:',
+    supAllTotal: 'Жалпы барлығы:',
     partnerAdminTitle: '🤝 Партнёрлар',
     pAddTitle: '➕ Партнёр қосу',
     pAddBtn: 'Қосу',
@@ -1122,10 +1164,11 @@ const I18N = {
     toastHalykOpening: 'Нөмір көшірілді (+7 747 918 09 64)! Halyk Bank ашылуда...',
     toastEnterPhone: 'Қосылатын нөміріңізді жазыңыз!',
     toastEnterSender: 'Атыңызды жазыңыз!',
+    toastDuplicate: 'Бұл нөмір бүгін бұрыннан қосылған!',
     toastSaved: 'Сақталды!',
     toastAdded: 'Қосылды!',
     toastDeleted: 'Өшірілді!',
-    toastNoHeadSlot: 'Бұл операторда бос орын жоқ!'
+    toastNoHeadSlot: 'Бұл басшыда бос орын жоқ!'
   },
   ru: {
     navClient: '🛍️ Клиент',
@@ -1147,7 +1190,7 @@ const I18N = {
     gsSyncedOk: 'Отправлено в Google Таблицу!',
     gsImportedOk: 'Успешно импортировано во все разделы (новых):',
     gsImportedDup: 'Дубликатов пропущено:',
-    gsImportEmpty: 'Новых записей не найдено. Скачайте вашу Google Таблицу в формате CSV (.csv) и выберите её.',
+    gsImportEmpty: 'Новых записей не найдено.',
 
     cBadge: '🟢 Места есть 24/7',
     cTitle: 'Подключение к семейному тарифу',
@@ -1233,10 +1276,13 @@ const I18N = {
     freeSlot: 'Свободное место',
     addNumPh: '+7 7__... добавить номер',
     addBtn: 'Добавить',
+    waitingTitle: '⏳ Номера в ожидании новой главы (места заняты, поставщик отключён):',
 
-    supTitle: '⚡ Поставщики (можно редактировать цены)',
+    supTitle: '⚡ Поставщики (при нехватке мест номера автоматически попадают сюда)',
     supAddLbl: 'Добавить поставщика:',
     supAddBtn: '➕ Добавить поставщика',
+    supPeriodTotal: 'За выбранный период:',
+    supAllTotal: 'Всего за всё время:',
     partnerAdminTitle: '🤝 Партнёры',
     pAddTitle: '➕ Добавить партнёра',
     pAddBtn: 'Добавить',
@@ -1254,10 +1300,11 @@ const I18N = {
     toastHalykOpening: 'Номер скопирован (+7 747 918 09 64)! Открываем Halyk Bank...',
     toastEnterPhone: 'Напишите номер для подключения!',
     toastEnterSender: 'Напишите ваше имя!',
+    toastDuplicate: 'Этот номер уже добавлен за эту дату!',
     toastSaved: 'Сохранено!',
     toastAdded: 'Добавлено!',
     toastDeleted: 'Удалено!',
-    toastNoHeadSlot: 'У этого оператора нет свободных мест в главах!'
+    toastNoHeadSlot: 'В этой главе нет свободных мест!'
   }
 };
 
@@ -1266,7 +1313,11 @@ function t(key) {
 }
 
 function isoToday() {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 function defaultReminderDay() {
@@ -1275,8 +1326,11 @@ function defaultReminderDay() {
 }
 
 function normalizePhoneKey(phone) {
-  const digits = String(phone || '').replace(/\D/g, '');
-  return digits.length >= 10 ? digits.slice(-10) : digits;
+  const raw = String(phone || '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length >= 10) return digits.slice(-10);
+  if (digits.length > 0) return digits;
+  return raw.toLowerCase();
 }
 
 let lang = 'kk';
@@ -1284,8 +1338,9 @@ let isDealerAuthed = false;
 let currentClientOp = 'Tele2';
 let currentPartnerOp = 'Tele2';
 let currentDealerOp = 'Tele2';
-let filterFrom = isoToday();
-let filterTo = isoToday();
+let lastKnownToday = isoToday();
+let filterFrom = lastKnownToday;
+let filterTo = lastKnownToday;
 let editingRecordId = null;
 let editingHeadIdx = null;
 
@@ -1421,6 +1476,8 @@ let partnersDB = {
   'Нұрлан': { prices: { Tele2: 2150, Activ: 2350, Altel: 2250, Beeline: 2550 }, items: [] }
 };
 
+let waitingQueue = { Tele2: [], Activ: [], Altel: [], Beeline: [] };
+
 let remindersByDay = {
   3: [
     { id: 101, phone: '+7 707 555 11 22', op: 'Tele2' },
@@ -1431,22 +1488,73 @@ let remindersByDay = {
   ]
 };
 
-const yesterdayStr = (() => {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
-})();
+let recordsDB = [];
 
-let recordsDB = [
-  { id: 1, date: yesterdayStr, op: 'Tele2', phone: '+7 707 321 11 22', headLabel: 'Глава #1 (+7 707 100 00 01)', cost: 1667, revenue: 3900 },
-  { id: 2, date: yesterdayStr, op: 'Beeline', phone: '+7 777 654 33 44', headLabel: 'Поставщик: Жанар', cost: 2500, revenue: 4500 },
-  { id: 3, date: isoToday(), op: 'Activ', phone: '+7 701 888 77 66', headLabel: 'Глава #1 (+7 701 100 00 01)', cost: 1667, revenue: 3500 }
-];
+/* ========== ОЧИСТКА ДУБЛИКАТОВ И ХРАНЕНИЕ ДАННЫХ ========== */
+function deduplicateAllData() {
+  const seenRecords = new Set();
+  recordsDB = recordsDB.filter(r => {
+    const key = `${r.date}|${r.op}|${normalizePhoneKey(r.phone)}`;
+    if (seenRecords.has(key)) return false;
+    seenRecords.add(key);
+    return true;
+  });
 
-/* ========== СОХРАНЕНИЕ В ПАМЯТЬ, СИНХРОНИЗАЦИЯ И УМНЫЙ ИМПОРТ ========== */
+  OPS.forEach(op => {
+    const seenHeadMember = new Set();
+    (headsDB[op] || []).forEach(h => {
+      h.members = (h.members || []).filter(m => {
+        const key = `${m.date}|${normalizePhoneKey(m.phone)}`;
+        if (seenHeadMember.has(key)) return false;
+        seenHeadMember.add(key);
+        return true;
+      });
+    });
+
+    const seenWait = new Set();
+    waitingQueue[op] = (waitingQueue[op] || []).filter(w => {
+      const key = `${w.date}|${normalizePhoneKey(w.phone)}`;
+      if (seenWait.has(key)) return false;
+      seenWait.add(key);
+      return true;
+    });
+  });
+
+  suppliersDB.forEach(sup => {
+    const seenSup = new Set();
+    sup.items = (sup.items || []).filter(it => {
+      const key = `${it.date}|${it.op}|${normalizePhoneKey(it.phone)}`;
+      if (seenSup.has(key)) return false;
+      seenSup.add(key);
+      return true;
+    });
+  });
+
+  Object.values(partnersDB).forEach(p => {
+    const seenP = new Set();
+    p.items = (p.items || []).filter(it => {
+      const key = `${it.date}|${it.op}|${normalizePhoneKey(it.phone)}`;
+      if (seenP.has(key)) return false;
+      seenP.add(key);
+      return true;
+    });
+  });
+
+  Object.keys(remindersByDay).forEach(dayKey => {
+    const seenRem = new Set();
+    remindersByDay[dayKey] = (remindersByDay[dayKey] || []).filter(r => {
+      const key = `${r.op}|${normalizePhoneKey(r.phone)}`;
+      if (seenRem.has(key)) return false;
+      seenRem.add(key);
+      return true;
+    });
+  });
+}
+
 function saveAllState() {
+  deduplicateAllData();
   try {
-    const state = { headsDB, suppliersDB, partnersDB, remindersByDay, recordsDB };
+    const state = { headsDB, suppliersDB, partnersDB, waitingQueue, remindersByDay, recordsDB };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
 }
@@ -1459,8 +1567,10 @@ function loadAllState() {
       if (parsed.headsDB) headsDB = parsed.headsDB;
       if (parsed.suppliersDB) suppliersDB = parsed.suppliersDB;
       if (parsed.partnersDB) partnersDB = parsed.partnersDB;
+      if (parsed.waitingQueue) waitingQueue = parsed.waitingQueue;
       if (parsed.remindersByDay) remindersByDay = parsed.remindersByDay;
       if (parsed.recordsDB) recordsDB = parsed.recordsDB;
+      deduplicateAllData();
     }
     const savedUrl = localStorage.getItem(GSHEET_URL_KEY) || '';
     const urlInput = document.getElementById('gs-webhook-url');
@@ -1468,6 +1578,151 @@ function loadAllState() {
   } catch (e) {}
 }
 
+/* ========== АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ДАТЫ ПРИ НАСТУПЛЕНИИ НОВОГО ДНЯ ========== */
+function checkAutoDateRollover() {
+  const currentToday = isoToday();
+  if (currentToday !== lastKnownToday) {
+    const wasOnPreviousToday = (filterFrom === lastKnownToday && filterTo === lastKnownToday);
+    lastKnownToday = currentToday;
+
+    const mDateInput = document.getElementById('m-date');
+    if (mDateInput) mDateInput.value = currentToday;
+
+    populateReminderDays();
+
+    if (wasOnPreviousToday) {
+      filterFrom = currentToday;
+      filterTo = currentToday;
+      const calDay = document.getElementById('cal-day');
+      const calFrom = document.getElementById('cal-from');
+      const calTo = document.getElementById('cal-to');
+      if (calDay) calDay.value = currentToday;
+      if (calFrom) calFrom.value = currentToday;
+      if (calTo) calTo.value = currentToday;
+      if (isDealerAuthed) refreshActiveDealerTab();
+    }
+  }
+}
+
+setInterval(checkAutoDateRollover, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkAutoDateRollover();
+});
+
+/* ========== УМНОЕ АВТО-РАСПРЕДЕЛЕНИЕ ПО ГЛАВАМ -> ПОСТАВЩИКУ (ЖАНАР) -> ОЧЕРЕДИ ========== */
+function isDuplicateRecord(date, op, phone) {
+  const pKey = normalizePhoneKey(phone);
+  return recordsDB.some(r => r.date === date && r.op === op && normalizePhoneKey(r.phone) === pKey);
+}
+
+function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
+  const d = date || isoToday();
+  const pKey = normalizePhoneKey(phone);
+
+  // Проверка, чтобы один и тот же номер не добавлялся дважды
+  if (isDuplicateRecord(d, op, phone)) {
+    return { duplicate: true };
+  }
+
+  ensureReminderFromDate(d, phone, op);
+
+  // 1. Ищем первую главу по данному оператору, где есть свободное место
+  const opHeads = headsDB[op] || [];
+  for (let i = 0; i < opHeads.length; i++) {
+    const h = opHeads[i];
+    if (h.members.length < h.max) {
+      const unitCost = Math.round(h.totalCost / h.max);
+      h.members.push({ phone, date: d });
+      const headInfo = `${t('headWord')} #${i + 1} (${h.phone})` + (sourceTag ? ` • ${sourceTag}` : '');
+      const rec = {
+        id: Date.now() + Math.random(),
+        date: d,
+        op,
+        phone,
+        headLabel: headInfo,
+        cost: unitCost,
+        revenue
+      };
+      recordsDB.push(rec);
+      saveAllState();
+      pushRecordToGoogleSheet(rec);
+      return { duplicate: false, assigned: 'head', record: rec };
+    }
+  }
+
+  // 2. Если мест в главах нет — ищем активного поставщика (Жанар и др.), у которого включен этот оператор
+  const activeSupplier = suppliersDB.find(s => s.enabledOps && s.enabledOps[op]);
+  if (activeSupplier) {
+    const supPrice = Number(activeSupplier.opPrices[op] || opsConfig[op].defaultUnitCost);
+    activeSupplier.items.push({ id: Date.now() + Math.random(), op, phone, date: d, price: supPrice });
+    const supInfo = `Поставщик: ${activeSupplier.name}` + (sourceTag ? ` (${sourceTag})` : '');
+    const rec = {
+      id: Date.now() + Math.random(),
+      date: d,
+      op,
+      phone,
+      headLabel: supInfo,
+      cost: supPrice,
+      revenue
+    };
+    recordsDB.push(rec);
+    saveAllState();
+    pushRecordToGoogleSheet(rec);
+    return { duplicate: false, assigned: 'supplier', supplier: activeSupplier.name, record: rec };
+  }
+
+  // 3. Если мест нет и поставщик отключен — ставим в очередь ожидания новой главы
+  const waitId = Date.now() + Math.random();
+  const waitInfo = `⏳ Күтуде / Ожидает главу` + (sourceTag ? ` (${sourceTag})` : '');
+  const rec = {
+    id: waitId,
+    date: d,
+    op,
+    phone,
+    headLabel: waitInfo,
+    cost: opsConfig[op].defaultUnitCost,
+    revenue
+  };
+  if (!waitingQueue[op]) waitingQueue[op] = [];
+  waitingQueue[op].push({ id: waitId, date: d, phone, sourceTag, revenue });
+  recordsDB.push(rec);
+  saveAllState();
+  pushRecordToGoogleSheet(rec);
+  return { duplicate: false, assigned: 'waiting', record: rec };
+}
+
+function flushWaitingNumbersIntoHeads(op) {
+  const queue = waitingQueue[op] || [];
+  if (!queue.length) return;
+
+  const opHeads = headsDB[op] || [];
+  const remaining = [];
+
+  queue.forEach(item => {
+    let placed = false;
+    for (let i = 0; i < opHeads.length; i++) {
+      const h = opHeads[i];
+      if (h.members.length < h.max) {
+        const unitCost = Math.round(h.totalCost / h.max);
+        h.members.push({ phone: item.phone, date: item.date });
+
+        const rec = recordsDB.find(r => r.id === item.id || (r.date === item.date && r.op === op && normalizePhoneKey(r.phone) === normalizePhoneKey(item.phone)));
+        if (rec) {
+          rec.headLabel = `${t('headWord')} #${i + 1} (${h.phone})` + (item.sourceTag ? ` • ${item.sourceTag}` : '');
+          rec.cost = unitCost;
+        }
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) remaining.push(item);
+  });
+
+  waitingQueue[op] = remaining;
+  saveAllState();
+}
+
+/* ========== GOOGLE ТАБЛИЦА: СИНХРОНИЗАЦИЯ И ИМПОРТ ========== */
 function saveGoogleSheetUrl(val) {
   localStorage.setItem(GSHEET_URL_KEY, val.trim());
   toast(t('gsSavedUrl'));
@@ -1523,18 +1778,16 @@ function ensureReminderFromDate(dateStr, phone, op) {
   }
 }
 
-function distributeRecordToAllSections(rec) {
+function distributeImportedRecord(rec) {
   const { date, op, phone, headLabel, cost, revenue } = rec;
   const pKey = normalizePhoneKey(phone);
 
-  // 1. Добавляем в Ежемесячные напоминания по числу месяца
   ensureReminderFromDate(date, phone, op);
 
   const labelLower = (headLabel || '').toLowerCase();
 
-  // 2. Если источник — Поставщик, распределяем в раздел Поставщики
   if (labelLower.includes('поставщик')) {
-    const supName = headLabel.replace(/поставщик\s*:\s*/i, '').trim() || 'Поставщик';
+    const supName = headLabel.replace(/поставщик\s*:\s*/i, '').replace(/\(.*\)/, '').trim() || 'Жанар';
     let sup = suppliersDB.find(s => s.name.toLowerCase() === supName.toLowerCase());
     if (!sup) {
       sup = {
@@ -1554,9 +1807,9 @@ function distributeRecordToAllSections(rec) {
     return;
   }
 
-  // 3. Если источник — Партнёр (или Делдал из старых таблиц), распределяем в раздел Партнёры
   if (labelLower.includes('партнёр') || labelLower.includes('партнер') || labelLower.includes('делдал')) {
-    const pName = headLabel.replace(/(партнёр|партнер|делдал)\s*:\s*/i, '').trim() || 'Партнёр';
+    const matchP = headLabel.match(/(?:партнёр|партнер|делдал)\s*:\s*([^•(]+)/i);
+    const pName = matchP ? matchP[1].trim() : 'Партнёр';
     if (!partnersDB[pName]) {
       partnersDB[pName] = { prices: { Tele2: 2200, Activ: 2400, Altel: 2300, Beeline: 2600 }, items: [] };
     }
@@ -1565,10 +1818,8 @@ function distributeRecordToAllSections(rec) {
     if (!existsInPartner) {
       partner.items.push({ id: Date.now() + Math.random(), date, op, phone, price: revenue || partner.prices[op] || 2200 });
     }
-    return;
   }
 
-  // 4. Если указана Глава / Басшы — добавляем в слоты оператора
   if (labelLower.includes('глава') || labelLower.includes('басшы')) {
     const opHeads = headsDB[op] || [];
     const alreadyInHead = opHeads.some(h => h.members.some(m => normalizePhoneKey(m.phone) === pKey && m.date === date));
@@ -1649,13 +1900,13 @@ function handleGoogleSheetImportFile(event) {
   reader.onload = function(e) {
     const text = (e.target.result || '').replace(/^\uFEFF/, '');
 
-    // Поддержка восстановления из полного JSON-резерва
     if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
       try {
         const parsed = JSON.parse(text);
         if (parsed.headsDB) headsDB = parsed.headsDB;
         if (parsed.suppliersDB) suppliersDB = parsed.suppliersDB;
         if (parsed.partnersDB) partnersDB = parsed.partnersDB;
+        if (parsed.waitingQueue) waitingQueue = parsed.waitingQueue;
         if (parsed.remindersByDay) remindersByDay = parsed.remindersByDay;
         if (parsed.recordsDB) recordsDB = parsed.recordsDB;
         saveAllState();
@@ -1695,9 +1946,7 @@ function handleGoogleSheetImportFile(event) {
       const phoneVal = cols[2] || '';
       if (!phoneVal) return;
 
-      const pKey = normalizePhoneKey(phoneVal);
-      const isDuplicate = recordsDB.some(r => r.date === dateVal && r.op === opVal && normalizePhoneKey(r.phone) === pKey);
-      if (isDuplicate) {
+      if (isDuplicateRecord(dateVal, opVal, phoneVal)) {
         skippedDuplicates++;
         return;
       }
@@ -1717,7 +1966,7 @@ function handleGoogleSheetImportFile(event) {
       };
 
       recordsDB.push(newRec);
-      distributeRecordToAllSections(newRec);
+      distributeImportedRecord(newRec);
       importedCount++;
     });
 
@@ -1758,19 +2007,12 @@ function downloadGoogleSheetFile() {
 }
 
 function downloadFullBackupJson() {
-  const state = { headsDB, suppliersDB, partnersDB, remindersByDay, recordsDB };
+  const state = { headsDB, suppliersDB, partnersDB, waitingQueue, remindersByDay, recordsDB };
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `Marjan_tarif_backup_${isoToday()}.json`;
   link.click();
-}
-
-function addRecordAndSync(record) {
-  recordsDB.push(record);
-  ensureReminderFromDate(record.date, record.phone, record.op);
-  saveAllState();
-  pushRecordToGoogleSheet(record);
 }
 
 function toast(msg) {
@@ -2052,20 +2294,23 @@ function submitClientOrder() {
   const sender = document.getElementById('c-sender').value.trim();
   const cfg = opsConfig[currentClientOp];
   const tariffName = cfg[lang].title;
+  const today = isoToday();
+
+  const res = autoRouteNewNumber({
+    date: today,
+    op: currentClientOp,
+    phone,
+    sourceTag: `Клиент (${sender})`,
+    revenue: cfg.sellPrice
+  });
+
+  if (res.duplicate) {
+    toast(t('toastDuplicate'));
+  }
 
   const msg = lang === 'kk'
     ? `Сәлеметсіз бе! Marjan tarif арқылы тапсырыс:\nТариф: ${tariffName}\nНөмір: ${phone}\nАты: ${sender}\nСомасы: ${cfg.sellPrice} ₸`
     : `Здравствуйте! Заявка через Marjan tarif:\nТариф: ${tariffName}\nНомер: ${phone}\nИмя: ${sender}\nСумма: ${cfg.sellPrice} ₸`;
-
-  addRecordAndSync({
-    id: Date.now(),
-    date: isoToday(),
-    op: currentClientOp,
-    phone,
-    headLabel: `Клиент (${sender})`,
-    cost: cfg.defaultUnitCost,
-    revenue: cfg.sellPrice
-  });
 
   openWhatsAppChat(msg);
   document.getElementById('c-phone').value = '';
@@ -2116,16 +2361,21 @@ function submitPartnerOrder() {
   const price = partner.prices[currentPartnerOp] || 2200;
   const today = isoToday();
 
-  partner.items.push({ id: Date.now(), date: today, op: currentPartnerOp, phone, price });
-  addRecordAndSync({
-    id: Date.now() + 1,
+  const res = autoRouteNewNumber({
     date: today,
     op: currentPartnerOp,
     phone,
-    headLabel: `Партнёр: ${name}`,
-    cost: opsConfig[currentPartnerOp].defaultUnitCost,
+    sourceTag: `Партнёр: ${name}`,
     revenue: price
   });
+
+  if (res.duplicate) {
+    toast(t('toastDuplicate'));
+    return;
+  }
+
+  partner.items.push({ id: Date.now(), date: today, op: currentPartnerOp, phone, price });
+  saveAllState();
 
   const msg = lang === 'kk'
     ? `Партнёр (${name}) • Marjan tarif:\nОператор: ${currentPartnerOp}\nНөмір: ${phone}\nБағасы: ${price} ₸`
@@ -2162,6 +2412,7 @@ function applySingleDay(val) {
 
 function setTodayFilter() {
   const today = isoToday();
+  lastKnownToday = today;
   document.getElementById('cal-day').value = today;
   applySingleDay(today);
 }
@@ -2178,6 +2429,7 @@ function clearDateFilter() {
 let activeDealerTab = 'finance';
 
 function openDealerTab(tabName, btn) {
+  checkAutoDateRollover();
   activeDealerTab = tabName;
   document.querySelectorAll('#dealer-nav .nav-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -2249,19 +2501,53 @@ function saveManualFinanceRecord() {
   const date = document.getElementById('m-date').value || isoToday();
   const op = document.getElementById('m-op').value;
   const phone = document.getElementById('m-phone').value.trim();
-  const headLabel = document.getElementById('m-head').value.trim() || 'Қолмен қосылды';
-  const cost = Number(document.getElementById('m-cost').value || 0);
-  const revenue = Number(document.getElementById('m-rev').value || 0);
+  const customHead = document.getElementById('m-head').value.trim();
+  const costInput = document.getElementById('m-cost').value;
+  const revenue = Number(document.getElementById('m-rev').value || opsConfig[op].sellPrice);
 
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
   if (editingRecordId) {
     const idx = recordsDB.findIndex(r => r.id === editingRecordId);
-    if (idx !== -1) recordsDB[idx] = { id: editingRecordId, date, op, phone, headLabel, cost, revenue };
+    if (idx !== -1) {
+      recordsDB[idx] = {
+        id: editingRecordId,
+        date,
+        op,
+        phone,
+        headLabel: customHead || recordsDB[idx].headLabel,
+        cost: costInput !== '' ? Number(costInput) : recordsDB[idx].cost,
+        revenue
+      };
+    }
     editingRecordId = null;
     saveAllState();
   } else {
-    addRecordAndSync({ id: Date.now(), date, op, phone, headLabel, cost, revenue });
+    if (customHead) {
+      if (isDuplicateRecord(date, op, phone)) {
+        toast(t('toastDuplicate'));
+        return;
+      }
+      const rec = {
+        id: Date.now(),
+        date,
+        op,
+        phone,
+        headLabel: customHead,
+        cost: costInput !== '' ? Number(costInput) : opsConfig[op].defaultUnitCost,
+        revenue
+      };
+      recordsDB.push(rec);
+      ensureReminderFromDate(date, phone, op);
+      saveAllState();
+      pushRecordToGoogleSheet(rec);
+    } else {
+      const res = autoRouteNewNumber({ date, op, phone, sourceTag: '', revenue });
+      if (res.duplicate) {
+        toast(t('toastDuplicate'));
+        return;
+      }
+    }
   }
 
   clearManualFinanceForm();
@@ -2369,6 +2655,26 @@ function sendAllRemindersForDay() {
 /* ========== ОПЕРАТОРЫ И ГЛАВЫ ========== */
 function renderOperatorTab() {
   document.getElementById('op-heading').innerText = `${t('opPrefix')} ${currentDealerOp}`;
+
+  // Очередь ожидания по текущему оператору
+  const waitBox = document.getElementById('op-waiting-container');
+  const waitingList = waitingQueue[currentDealerOp] || [];
+  if (waitingList.length) {
+    waitBox.innerHTML = `
+      <div class="waiting-box">
+        <strong style="color:#9c6200; font-size:14px;">${t('waitingTitle')} (${waitingList.length})</strong>
+        ${waitingList.map((w, idx) => `
+          <div class="waiting-item">
+            <span>${idx + 1}. ${w.phone} (${w.date}) ${w.sourceTag ? `• ${w.sourceTag}` : ''}</span>
+            <button class="btn btn-sm btn-danger" style="padding:2px 8px; min-height:26px;" onclick="removeWaitingItem('${currentDealerOp}', ${idx})">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    waitBox.innerHTML = '';
+  }
+
   const heads = headsDB[currentDealerOp] || [];
   const grid = document.getElementById('heads-grid');
 
@@ -2426,6 +2732,12 @@ function renderOperatorTab() {
   `).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">${t('noRecords')}</td></tr>`;
 }
 
+function removeWaitingItem(op, idx) {
+  waitingQueue[op].splice(idx, 1);
+  saveAllState();
+  renderOperatorTab();
+}
+
 function saveHeadManual() {
   const phone = document.getElementById('h-phone').value.trim();
   const max = Number(document.getElementById('h-slots').value);
@@ -2441,6 +2753,9 @@ function saveHeadManual() {
   } else {
     list.push({ id: Date.now(), phone, max, totalCost, members: [] });
   }
+
+  // Если были номера в очереди ожидания — автоматически заполняем ими новую главу
+  flushWaitingNumbersIntoHeads(currentDealerOp);
 
   saveAllState();
   document.getElementById('h-phone').value = '';
@@ -2468,14 +2783,19 @@ function addMemberToHead(hIdx) {
   const phone = input.value.trim();
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
+  const today = isoToday();
+  if (isDuplicateRecord(today, currentDealerOp, phone)) {
+    toast(t('toastDuplicate'));
+    return;
+  }
+
   const h = headsDB[currentDealerOp][hIdx];
   if (h.members.length >= h.max) { toast(t('toastNoHeadSlot')); return; }
 
-  const today = isoToday();
   const unit = Math.round(h.totalCost / h.max);
   h.members.push({ phone, date: today });
 
-  addRecordAndSync({
+  const rec = {
     id: Date.now(),
     date: today,
     op: currentDealerOp,
@@ -2483,7 +2803,11 @@ function addMemberToHead(hIdx) {
     headLabel: `${t('headWord')} #${hIdx + 1} (${h.phone})`,
     cost: unit,
     revenue: opsConfig[currentDealerOp].sellPrice
-  });
+  };
+  recordsDB.push(rec);
+  ensureReminderFromDate(today, phone, currentDealerOp);
+  saveAllState();
+  pushRecordToGoogleSheet(rec);
 
   renderOperatorTab();
   toast(t('toastAdded'));
@@ -2495,7 +2819,7 @@ function removeMemberFromHead(hIdx, mIdx) {
   renderOperatorTab();
 }
 
-/* ========== ПОСТАВЩИКИ (С РЕДАКТИРОВАНИЕМ ЦЕН) ========== */
+/* ========== ПОСТАВЩИКИ (ЖАНАР И ДР. — АВТОМАТИЧЕСКИЙ ПОДСЧЁТ СУММЫ К ОПЛАТЕ) ========== */
 function addSupplier() {
   const name = document.getElementById('new-sup-name').value.trim();
   if (!name) return;
@@ -2524,9 +2848,15 @@ function updateSupplierPrice(sIdx, op) {
 function renderSuppliersTab() {
   const box = document.getElementById('suppliers-big-list');
   box.innerHTML = suppliersDB.map((sup, sIdx) => {
+    const periodItems = sup.items.filter(it => inDateRange(it.date));
+    const periodSum = periodItems.reduce((acc, it) => acc + Number(it.price || 0), 0);
+    const allSum = sup.items.reduce((acc, it) => acc + Number(it.price || 0), 0);
+
     const opsHtml = OPS.map(op => {
       const active = sup.enabledOps[op];
       const filteredItems = sup.items.filter(it => it.op === op && inDateRange(it.date));
+      const opSum = filteredItems.reduce((acc, it) => acc + Number(it.price || 0), 0);
+
       return `
         <div class="sup-op-rect-big ${active ? '' : 'off'}">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -2540,6 +2870,7 @@ function renderSuppliersTab() {
                 <span style="font-size:12px; font-weight:700;">₸</span>
                 <button class="btn btn-sm btn-outline" style="padding:3px 7px; min-height:28px;" onclick="updateSupplierPrice(${sIdx}, '${op}')">💾</button>
               </div>
+              <span class="badge badge-ok">${filteredItems.length} шт. • ${opSum} ₸</span>
             </div>
             ${active ? `
               <div style="display:flex; gap:6px; flex:1; min-width:200px;">
@@ -2564,6 +2895,10 @@ function renderSuppliersTab() {
           <h3 style="margin:0; font-size:18px;">⚡ ${sup.name}</h3>
           <button class="btn btn-sm btn-danger" onclick="deleteSupplier(${sIdx})">🗑️</button>
         </div>
+        <div class="sup-summary-strip">
+          <span>${t('supPeriodTotal')} <strong style="color:var(--pink-primary);">${periodItems.length} шт. = ${periodSum} ₸</strong></span>
+          <span>${t('supAllTotal')} <strong>${sup.items.length} шт. = ${allSum} ₸</strong></span>
+        </div>
         ${opsHtml}
       </div>
     `;
@@ -2581,12 +2916,17 @@ function addSupItem(sIdx, op) {
   const phone = input.value.trim();
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
+  const today = isoToday();
+  if (isDuplicateRecord(today, op, phone)) {
+    toast(t('toastDuplicate'));
+    return;
+  }
+
   const sup = suppliersDB[sIdx];
   const price = Number(sup.opPrices[op]);
-  const today = isoToday();
 
   sup.items.push({ id: Date.now(), op, phone, date: today, price });
-  addRecordAndSync({
+  const rec = {
     id: Date.now() + 1,
     date: today,
     op,
@@ -2594,7 +2934,11 @@ function addSupItem(sIdx, op) {
     headLabel: `Поставщик: ${sup.name}`,
     cost: price,
     revenue: opsConfig[op].sellPrice
-  });
+  };
+  recordsDB.push(rec);
+  ensureReminderFromDate(today, phone, op);
+  saveAllState();
+  pushRecordToGoogleSheet(rec);
 
   renderSuppliersTab();
   toast(t('toastAdded'));
@@ -2646,16 +2990,21 @@ function manualAddPartnerNumber() {
   const price = partner.prices[op];
   const today = isoToday();
 
-  partner.items.push({ id: Date.now(), date: today, op, phone, price });
-  addRecordAndSync({
-    id: Date.now() + 1,
+  const res = autoRouteNewNumber({
     date: today,
     op,
     phone,
-    headLabel: `Партнёр: ${name}`,
-    cost: opsConfig[op].defaultUnitCost,
+    sourceTag: `Партнёр: ${name}`,
     revenue: price
   });
+
+  if (res.duplicate) {
+    toast(t('toastDuplicate'));
+    return;
+  }
+
+  partner.items.push({ id: Date.now(), date: today, op, phone, price });
+  saveAllState();
 
   document.getElementById('p-add-phone').value = '';
   renderPartnersAdminTab();
@@ -2742,6 +3091,7 @@ function renderStatsTab() {
 
 // Инициализация при запуске
 loadAllState();
+saveAllState();
 document.getElementById('m-date').value = isoToday();
 populateReminderDays();
 applyLanguageTexts();
