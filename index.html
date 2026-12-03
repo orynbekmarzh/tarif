@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PinkTariff</title>
+  <title>PinkTariff — Отбасылық тарифтер</title>
+
+  <!-- Превью-карточка для WhatsApp и мессенджеров (вставьте свою прямую ссылку на фото в content="...") -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://orynbekmarzh.github.io/tarif/">
+  <meta property="og:title" content="Отбасылық тарифке қосылу • Tele2 / Activ / Altel / Beeline">
+  <meta property="og:description" content="24/7 қосылу, төлем және толық ақпарат. Сайт: https://orynbekmarzh.github.io/tarif/">
+  <meta property="og:image" content="https://orynbekmarzh.github.io/tarif/preview.jpg">
+
   <style>
     :root {
       --bg-main: #fff0f6;
@@ -52,7 +60,6 @@
     .nav-btn:hover, .nav-btn.active { background: white; color: var(--pink-dark); }
     .auth-btn { background: #2b131d; color: #ffdeeb; border: none; }
 
-    /* Крошечная незаметная кнопка входа дилера в самом низу справа */
     .tiny-dealer-btn {
       position: fixed;
       right: 10px;
@@ -350,13 +357,11 @@
 <header>
   <div class="logo">💖 PinkTariff</div>
 
-  <!-- Для гостей/клиентов/делдалов только клиент и делдал; кабинет дилера скрыт -->
   <div class="nav-group" id="guest-nav">
     <button class="nav-btn active" id="nav-client" onclick="switchView('client-view', this)">🛍️ Клиент</button>
     <button class="nav-btn" id="nav-deldal" onclick="switchView('deldal-view', this)">🤝 Делдал</button>
   </div>
 
-  <!-- Навигация внутри кабинета дилера после успешного входа -->
   <div class="nav-group hidden" id="dealer-nav">
     <button class="nav-btn active" data-tab="finance" onclick="openDealerTab('finance', this)">💰 Финансы</button>
     <button class="nav-btn" data-tab="reminders" onclick="openDealerTab('reminders', this)">🔔 Напоминания</button>
@@ -376,7 +381,6 @@
   </div>
 </header>
 
-<!-- Маленькая неприметная кнопка в углу для открытия входа дилера -->
 <button class="tiny-dealer-btn" id="tiny-dealer-trigger" title="·" onclick="openAuthModal()">·</button>
 
 <div class="container">
@@ -471,7 +475,7 @@
     </div>
   </div>
 
-  <!-- 3. ВХОД ДИЛЕРА (БЕЗ ПОДСКАЗОК, ПУСТЫЕ ПОЛЯ, ПРОВЕРКА ПО ОДНОМУ ЛОГИНУ И ПАРОЛЮ) -->
+  <!-- 3. ВХОД ДИЛЕРА -->
   <div id="auth-view" class="hidden">
     <div class="card" style="max-width: 400px; margin: 36px auto;">
       <h2>Вход</h2>
@@ -520,7 +524,7 @@
           </div>
           <div style="flex:1; min-width:220px;">
             <label>Текст напоминания:</label>
-            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/Coral_me_tarif/</textarea>
+            <textarea id="rem-template" rows="2">Сәлеметсіз бе! Бүгін сағат 12:00-де сіздің тарифіңіз аяқталады. Тарифті қайта қосуды қалайсыз ба? Сайт: https://orynbekmarzh.github.io/tarif/</textarea>
           </div>
           <button class="btn btn-wa" onclick="sendAllRemindersForDay()">🚀 Отправить всем сразу</button>
         </div>
@@ -723,10 +727,9 @@
 <div id="toast"></div>
 
 <script>
-  // Единственные логин и пароль для входа в кабинет дилера (поменяйте на свои при необходимости)
+  const SITE_URL = 'https://orynbekmarzh.github.io/tarif/';
   const DEALER_LOGIN = 'marzhan_dealer';
   const DEALER_PASS = 'Pink2026!';
-
   const DEALER_WA = '77479180964';
   const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
 
@@ -830,7 +833,6 @@
     if (viewId === 'deldal-view') renderDeldalView();
   }
 
-  // --- КЛИЕНТ ---
   function renderClientTariff() {
     const cfg = opsConfig[currentClientOp];
     document.getElementById('c-tariff-box').innerHTML = lang === 'kk'
@@ -900,11 +902,10 @@
     addNumberToSystem(currentClientOp, `${phone} (${sender})`, sellPrice, today);
     refreshActiveDealerTab();
 
-    const msg = `Оператор: ${currentClientOp}\nНомер: ${phone}\nОтправитель: ${sender}\nДата: ${today}`;
+    const msg = `Оператор: ${currentClientOp}\nНомер: ${phone}\nОтправитель: ${sender}\nДата: ${today}\nСайт: ${SITE_URL}`;
     openWhatsAppChat(msg);
   }
 
-  // --- ДЕЛДАЛ ---
   function syncDeldalSelects() {
     const names = Object.keys(deldalsDB);
     const opts = names.map(n => `<option value="${n}">${n}</option>`).join('');
@@ -951,11 +952,10 @@
     renderDeldalView();
     refreshActiveDealerTab();
 
-    const msg = `Делдал: ${partner}\nОператор: ${currentDeldalOp}\nНомер: ${phone}\nДата: ${today}`;
+    const msg = `Делдал: ${partner}\nОператор: ${currentDeldalOp}\nНомер: ${phone}\nДата: ${today}\nСайт: ${SITE_URL}`;
     openWhatsAppChat(msg);
   }
 
-  // --- АВТОРИЗАЦИЯ ДИЛЕРА ПО ОДНОМУ ЛОГИНУ И ПАРОЛЮ ---
   function openAuthModal() {
     if (isDealerAuthed) {
       showDealerPanel();
@@ -1001,7 +1001,6 @@
     switchView('client-view', document.getElementById('nav-client'));
   }
 
-  // --- НАПОМИНАНИЯ ---
   function initReminderDays() {
     const sel = document.getElementById('rem-day-select');
     let html = '';
@@ -1070,7 +1069,6 @@
     `).join('');
   }
 
-  // --- КАЛЕНДАРЬ И ПЕРИОД ---
   function initCalendarInputs() {
     const t = isoToday();
     document.getElementById('cal-day').value = t;
@@ -1163,7 +1161,6 @@
     if (!document.getElementById('tab-stats').classList.contains('hidden')) renderStatsCharts();
   }
 
-  // --- ФИНАНСЫ ---
   function renderFinance() {
     const filtered = recordsDB.filter(r => inDateRange(r.date));
     const inc = filtered.reduce((a, b) => a + Number(b.revenue || 0), 0);
@@ -1241,7 +1238,6 @@
     document.getElementById('m-rev').value = '';
   }
 
-  // --- ОПЕРАТОРЫ И ГЛАВЫ ---
   function saveHeadManual() {
     const phone = document.getElementById('h-phone').value.trim();
     const max = parseInt(document.getElementById('h-slots').value) || 6;
@@ -1339,7 +1335,6 @@
     `).join('');
   }
 
-  // --- ПОСТАВЩИКИ ---
   function addSupplier() {
     const name = document.getElementById('new-sup-name').value.trim();
     if (!name) return;
@@ -1447,7 +1442,6 @@
     }).join('');
   }
 
-  // --- ДЕЛДАЛЫ ---
   function addDeldalPartner() {
     const name = document.getElementById('new-dl-name').value.trim();
     if (!name || deldalsDB[name]) return;
@@ -1556,7 +1550,6 @@
     }).join('');
   }
 
-  // --- СТАТИСТИКА ---
   function renderStatsCharts() {
     const filtered = recordsDB.filter(r => inDateRange(r.date));
     const grouped = {};
@@ -1591,7 +1584,6 @@
       : `<div style="color:var(--text-muted); padding:20px;">Нет данных за выбранный период</div>`;
   }
 
-  // Старт
   initCalendarInputs();
   initReminderDays();
   syncDeldalSelects();
