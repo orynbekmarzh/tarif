@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Marjan tarif</title>
+<title>Маржан Тариф</title>
 <style>
 :root {
   --bg-main: #fff5f9;
@@ -627,7 +627,7 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 <button class="tiny-dealer-btn" id="tiny-dealer-trigger" aria-label="Dealer login" onclick="openAuthModal()"></button>
 
 <header>
-  <div class="logo">💖 Marjan tarif</div>
+  <div class="logo">💖 Маржан Тариф</div>
 
   <div class="nav-group" id="guest-nav">
     <button class="nav-btn active" id="nav-client" onclick="switchView('client-view', this)">🛍️ Клиент</button>
@@ -739,11 +739,14 @@ th { background: var(--pink-light); color: var(--pink-accent); }
       <button class="btn btn-wa-full" id="p-send-btn" onclick="submitPartnerOrder()">📤 Нөмірді жіберу (WhatsApp)</button>
 
       <div style="margin-top: 16px; background: #fff9fc; border: 1.5px solid var(--pink-soft); border-radius: 12px; padding: 14px;">
-        <h3 id="p-summary-title">📊 Операторлар бойынша саны</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <h3 id="p-summary-title" style="margin:0;">📊 Бүгінгі операторлар бойынша саны</h3>
+          <span class="badge badge-ok" id="p-today-date-badge"></span>
+        </div>
         <div class="partner-op-summary" id="p-op-counts"></div>
         <hr style="border:none; border-top:1px solid var(--pink-light); margin:12px 0;">
         <div style="display:flex; justify-content:space-between; font-size:15px; color:var(--pink-accent); gap:8px;">
-          <span id="p-all-cnt-lbl">Барлық партнёрлар бойынша нөмір саны:</span>
+          <span id="p-all-cnt-lbl">Бүгін барлық партнёрлар бойынша саны:</span>
           <strong id="p-all-cnt-val">0</strong>
         </div>
       </div>
@@ -917,7 +920,7 @@ th { background: var(--pink-light); color: var(--pink-accent); }
         </div>
       </div>
 
-      <!-- ОЧЕРЕДЬ ОЖИДАНИЯ (если нет мест в главах и поставщик отключен) -->
+      <!-- ОЧЕРЕДЬ ОЖИДАНИЯ -->
       <div id="op-waiting-container"></div>
 
       <div class="heads-grid" id="heads-grid"></div>
@@ -1082,8 +1085,8 @@ const I18N = {
     pLblPhone: 'Қосылатын нөмір:',
     pPhonePh: '+7 7__ ___ __ __',
     pSendBtn: '📤 Нөмірді жіберу (WhatsApp)',
-    pSummaryTitle: '📊 Операторлар бойынша саны',
-    pAllCntLbl: 'Барлық партнёрлар бойынша нөмір саны:',
+    pSummaryTitle: '📊 Бүгінгі операторлар бойынша саны',
+    pAllCntLbl: 'Бүгін барлық партнёрлар бойынша саны:',
 
     authTitle: 'Кіру',
     authLogin: 'Логин',
@@ -1137,9 +1140,13 @@ const I18N = {
     headWord: 'Басшы',
     headPriceLbl: 'Бағасы:',
     headPerSlot: '1 орын:',
+    headCreatedLbl: 'Құрылған:',
+    headFullBadge: 'ТОЛЫҚ',
+    headCarryBadge: 'ҚАЛДЫҚ ОРЫН БАР',
     freeSlot: 'Бос орын',
     addNumPh: '+7 7__... нөмір қосу',
     addBtn: 'Қосу',
+    noHeadsForDate: 'Бұл күнге белсенді немесе ашық басшылар жоқ.',
     waitingTitle: '⏳ Жаңа басшыны күтіп тұрған нөмірлер (орын жоқ, поставщик өшірулі):',
 
     supTitle: '⚡ Поставщиктер (орын біткенде автоматты түрде осында түседі)',
@@ -1218,8 +1225,8 @@ const I18N = {
     pLblPhone: 'Номер для подключения:',
     pPhonePh: '+7 7__ ___ __ __',
     pSendBtn: '📤 Отправить номер (WhatsApp)',
-    pSummaryTitle: '📊 Количество по операторам',
-    pAllCntLbl: 'Всего номеров по всем партнёрам:',
+    pSummaryTitle: '📊 Количество по операторам за сегодня',
+    pAllCntLbl: 'Всего номеров по всем партнёрам за сегодня:',
 
     authTitle: 'Вход',
     authLogin: 'Логин',
@@ -1273,9 +1280,13 @@ const I18N = {
     headWord: 'Глава',
     headPriceLbl: 'Цена:',
     headPerSlot: '1 место:',
+    headCreatedLbl: 'Создана:',
+    headFullBadge: 'ЗАПОЛНЕНА',
+    headCarryBadge: 'ЕСТЬ ОСТАТОК МЕСТ',
     freeSlot: 'Свободное место',
     addNumPh: '+7 7__... добавить номер',
     addBtn: 'Добавить',
+    noHeadsForDate: 'На выбранную дату нет активных или открытых глав.',
     waitingTitle: '⏳ Номера в ожидании новой главы (места заняты, поставщик отключён):',
 
     supTitle: '⚡ Поставщики (при нехватке мест номера автоматически попадают сюда)',
@@ -1437,7 +1448,7 @@ const opsConfig = {
         '📱 Басқа операторларға — 700 минут',
         '⏳ Мерзімі — 1 ай'
       ],
-      appInstruction: '📲 Beeline-да арнайы USSD команда жоқ. «Мой Beeline» қосымшасына кіріп, алдыңғы тарифіңізді өшіріңіз.'
+      appInstruction: '📲 Beeline-да арнайы USSD команда жоқ. «Мой Beeline» қосымшасына кіріп, алдыңғы тарифіңізді өшірііз.'
     },
     ru: {
       title: 'Beeline семейный',
@@ -1456,7 +1467,15 @@ const opsConfig = {
 let headsDB = {};
 OPS.forEach(op => {
   headsDB[op] = [
-    { id: 1, phone: '+7 707 100 00 01', max: 6, totalCost: 10000, unitCost: Math.round(10000 / 6), members: [] }
+    {
+      id: 1,
+      phone: '+7 707 100 00 01',
+      max: 6,
+      totalCost: 10000,
+      unitCost: Math.round(10000 / 6),
+      createdDate: isoToday(),
+      members: []
+    }
   ];
 });
 
@@ -1503,6 +1522,9 @@ function deduplicateAllData() {
   OPS.forEach(op => {
     const seenHeadMember = new Set();
     (headsDB[op] || []).forEach(h => {
+      if (!h.createdDate) {
+        h.createdDate = (h.members && h.members.length > 0 && h.members[0].date) ? h.members[0].date : isoToday();
+      }
       h.members = (h.members || []).filter(m => {
         const key = `${m.date}|${normalizePhoneKey(m.phone)}`;
         if (seenHeadMember.has(key)) return false;
@@ -1578,7 +1600,7 @@ function loadAllState() {
   } catch (e) {}
 }
 
-/* ========== АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ДАТЫ ПРИ НАСТУПЛЕНИИ НОВОГО ДНЯ ========== */
+/* ========== АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ДАТЫ КАЖДЫЙ ДЕНЬ ========== */
 function checkAutoDateRollover() {
   const currentToday = isoToday();
   if (currentToday !== lastKnownToday) {
@@ -1589,6 +1611,7 @@ function checkAutoDateRollover() {
     if (mDateInput) mDateInput.value = currentToday;
 
     populateReminderDays();
+    renderPartnerView();
 
     if (wasOnPreviousToday) {
       filterFrom = currentToday;
@@ -1604,12 +1627,12 @@ function checkAutoDateRollover() {
   }
 }
 
-setInterval(checkAutoDateRollover, 30000);
+setInterval(checkAutoDateRollover, 20000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) checkAutoDateRollover();
 });
 
-/* ========== УМНОЕ АВТО-РАСПРЕДЕЛЕНИЕ ПО ГЛАВАМ -> ПОСТАВЩИКУ (ЖАНАР) -> ОЧЕРЕДИ ========== */
+/* ========== УМНОЕ АВТО-РАСПРЕДЕЛЕНИЕ ПО ГЛАВАМ -> ПОСТАВЩИКУ -> ОЧЕРЕДИ ========== */
 function isDuplicateRecord(date, op, phone) {
   const pKey = normalizePhoneKey(phone);
   return recordsDB.some(r => r.date === date && r.op === op && normalizePhoneKey(r.phone) === pKey);
@@ -1617,20 +1640,19 @@ function isDuplicateRecord(date, op, phone) {
 
 function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
   const d = date || isoToday();
-  const pKey = normalizePhoneKey(phone);
 
-  // Проверка, чтобы один и тот же номер не добавлялся дважды
   if (isDuplicateRecord(d, op, phone)) {
     return { duplicate: true };
   }
 
   ensureReminderFromDate(d, phone, op);
 
-  // 1. Ищем первую главу по данному оператору, где есть свободное место
+  // 1. Ищем первую главу, созданную не позже даты подключения, где ещё есть свободные места
   const opHeads = headsDB[op] || [];
   for (let i = 0; i < opHeads.length; i++) {
     const h = opHeads[i];
-    if (h.members.length < h.max) {
+    const hCreated = h.createdDate || d;
+    if (hCreated <= d && h.members.length < h.max) {
       const unitCost = Math.round(h.totalCost / h.max);
       h.members.push({ phone, date: d });
       const headInfo = `${t('headWord')} #${i + 1} (${h.phone})` + (sourceTag ? ` • ${sourceTag}` : '');
@@ -1650,7 +1672,7 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
     }
   }
 
-  // 2. Если мест в главах нет — ищем активного поставщика (Жанар и др.), у которого включен этот оператор
+  // 2. Если мест в главах нет — отправляем активному поставщику (Жанар и др.)
   const activeSupplier = suppliersDB.find(s => s.enabledOps && s.enabledOps[op]);
   if (activeSupplier) {
     const supPrice = Number(activeSupplier.opPrices[op] || opsConfig[op].defaultUnitCost);
@@ -1833,10 +1855,14 @@ function distributeImportedRecord(rec) {
           max: 6,
           totalCost: 10000,
           unitCost: 1667,
+          createdDate: date,
           members: []
         });
       }
       const targetHead = opHeads[targetIdx];
+      if (!targetHead.createdDate || date < targetHead.createdDate) {
+        targetHead.createdDate = date;
+      }
       if (targetHead.members.length < targetHead.max) {
         targetHead.members.push({ phone, date });
       }
@@ -2002,7 +2028,7 @@ function downloadGoogleSheetFile() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `Marjan_tarif_${isoToday()}.csv`;
+  link.download = `Маржан_Тариф_${isoToday()}.csv`;
   link.click();
 }
 
@@ -2011,7 +2037,7 @@ function downloadFullBackupJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `Marjan_tarif_backup_${isoToday()}.json`;
+  link.download = `Маржан_Тариф_резерв_${isoToday()}.json`;
   link.click();
 }
 
@@ -2152,6 +2178,7 @@ function setLang(newLang) {
 }
 
 function switchView(viewId, btn) {
+  checkAutoDateRollover();
   ['client-view', 'partner-view', 'auth-view', 'dealer-view'].forEach(id => {
     document.getElementById(id).classList.add('hidden');
   });
@@ -2309,8 +2336,8 @@ function submitClientOrder() {
   }
 
   const msg = lang === 'kk'
-    ? `Сәлеметсіз бе! Marjan tarif арқылы тапсырыс:\nТариф: ${tariffName}\nНөмір: ${phone}\nАты: ${sender}\nСомасы: ${cfg.sellPrice} ₸`
-    : `Здравствуйте! Заявка через Marjan tarif:\nТариф: ${tariffName}\nНомер: ${phone}\nИмя: ${sender}\nСумма: ${cfg.sellPrice} ₸`;
+    ? `Сәлеметсіз бе! Маржан Тариф арқылы тапсырыс:\nТариф: ${tariffName}\nНөмір: ${phone}\nАты: ${sender}\nСомасы: ${cfg.sellPrice} ₸`
+    : `Здравствуйте! Заявка через Маржан Тариф:\nТариф: ${tariffName}\nНомер: ${phone}\nИмя: ${sender}\nСумма: ${cfg.sellPrice} ₸`;
 
   openWhatsAppChat(msg);
   document.getElementById('c-phone').value = '';
@@ -2318,7 +2345,7 @@ function submitClientOrder() {
   resetClientForm();
 }
 
-/* ========== СТРАНИЦА ПАРТНЁРА ========== */
+/* ========== СТРАНИЦА ПАРТНЁРА (ТОЛЬКО ЗА СЕГОДНЯ, ОБНУЛЯЕТСЯ КАЖДЫЙ ДЕНЬ) ========== */
 function selectPartnerOp(op, el) {
   currentPartnerOp = op;
   document.querySelectorAll('#partner-view .op-card').forEach(c => c.classList.remove('selected'));
@@ -2326,6 +2353,10 @@ function selectPartnerOp(op, el) {
 }
 
 function renderPartnerView() {
+  const today = isoToday();
+  const dateBadge = document.getElementById('p-today-date-badge');
+  if (dateBadge) dateBadge.innerText = today;
+
   const sel = document.getElementById('p-partner-select');
   const prevVal = sel.value;
   const names = Object.keys(partnersDB);
@@ -2335,21 +2366,28 @@ function renderPartnerView() {
   const activeName = sel.value || names[0];
   const partner = partnersDB[activeName] || { items: [] };
 
-  const counts = { Tele2: 0, Activ: 0, Altel: 0, Beeline: 0 };
+  // Считаем только номера за СЕГОДНЯ (каждый новый день автоматически с нуля)
+  const countsToday = { Tele2: 0, Activ: 0, Altel: 0, Beeline: 0 };
   partner.items.forEach(it => {
-    if (counts[it.op] !== undefined) counts[it.op]++;
+    if (it.date === today && countsToday[it.op] !== undefined) {
+      countsToday[it.op]++;
+    }
   });
 
   document.getElementById('p-op-counts').innerHTML = OPS.map(op => `
     <div class="partner-op-pill">
       <strong>${op}</strong>
-      <span>${counts[op]}</span>
+      <span>${countsToday[op]}</span>
     </div>
   `).join('');
 
-  let totalAll = 0;
-  Object.values(partnersDB).forEach(p => totalAll += p.items.length);
-  document.getElementById('p-all-cnt-val').innerText = totalAll;
+  let totalAllToday = 0;
+  Object.values(partnersDB).forEach(p => {
+    p.items.forEach(it => {
+      if (it.date === today) totalAllToday++;
+    });
+  });
+  document.getElementById('p-all-cnt-val').innerText = totalAllToday;
 }
 
 function submitPartnerOrder() {
@@ -2378,8 +2416,8 @@ function submitPartnerOrder() {
   saveAllState();
 
   const msg = lang === 'kk'
-    ? `Партнёр (${name}) • Marjan tarif:\nОператор: ${currentPartnerOp}\nНөмір: ${phone}\nБағасы: ${price} ₸`
-    : `Партнёр (${name}) • Marjan tarif:\nОператор: ${currentPartnerOp}\nНомер: ${phone}\nЦена: ${price} ₸`;
+    ? `Партнёр (${name}) • Маржан Тариф:\nОператор: ${currentPartnerOp}\nНөмір: ${phone}\nБағасы: ${price} ₸`
+    : `Партнёр (${name}) • Маржан Тариф:\nОператор: ${currentPartnerOp}\nНомер: ${phone}\nЦена: ${price} ₸`;
 
   document.getElementById('p-phone').value = '';
   renderPartnerView();
@@ -2652,11 +2690,34 @@ function sendAllRemindersForDay() {
   });
 }
 
-/* ========== ОПЕРАТОРЫ И ГЛАВЫ ========== */
+/* ========== ОПЕРАТОРЫ И УМНАЯ ФИЛЬТРАЦИЯ ГЛАВ ПО ДАТАМ ========== */
+function isHeadVisibleForSelectedFilter(h) {
+  // Если выбран режим "Все даты" — показываем все главы
+  if (!filterFrom && !filterTo) return true;
+
+  const targetDate = filterTo || filterFrom;
+  const created = h.createdDate || '2000-01-01';
+
+  // Если глава создана ПОЗЖЕ выбранного дня (например, глава создана 4-го, а смотрим 2-е число) — скрываем
+  if (targetDate && created > targetDate) return false;
+
+  const isFull = h.members.length >= h.max;
+  if (isFull) {
+    // Определяем дату последнего добавленного номера (дату заполнения главы)
+    const memberDates = h.members.map(m => m.date).filter(Boolean).sort();
+    const completionDate = memberDates.length ? memberDates[memberDates.length - 1] : created;
+
+    // Если глава полностью заполнилась ДО начала выбранного периода (например, заполнилась 3-го, а смотрим 4-е) — скрываем!
+    if (filterFrom && completionDate < filterFrom) return false;
+  }
+
+  // Если глава НЕ заполнена полностью (осталось хотя бы 1 место), она автоматически переходит на следующие дни и видна!
+  return true;
+}
+
 function renderOperatorTab() {
   document.getElementById('op-heading').innerText = `${t('opPrefix')} ${currentDealerOp}`;
 
-  // Очередь ожидания по текущему оператору
   const waitBox = document.getElementById('op-waiting-container');
   const waitingList = waitingQueue[currentDealerOp] || [];
   if (waitingList.length) {
@@ -2675,48 +2736,64 @@ function renderOperatorTab() {
     waitBox.innerHTML = '';
   }
 
-  const heads = headsDB[currentDealerOp] || [];
+  const allHeads = headsDB[currentDealerOp] || [];
+  const visibleHeads = allHeads
+    .map((h, originalIdx) => ({ h, originalIdx }))
+    .filter(({ h }) => isHeadVisibleForSelectedFilter(h));
+
   const grid = document.getElementById('heads-grid');
 
-  grid.innerHTML = heads.map((h, hIdx) => {
-    const unit = Math.round(h.totalCost / h.max);
-    let slotsHtml = '';
-    for (let i = 0; i < h.max; i++) {
-      const m = h.members[i];
-      if (m) {
-        slotsHtml += `
-          <div class="slot-item slot-filled">
-            <span>${i + 1}. ${m.phone} (${m.date})</span>
-            <button class="btn btn-sm btn-danger" style="padding:2px 7px; min-height:26px;" onclick="removeMemberFromHead(${hIdx}, ${i})">✕</button>
-          </div>
-        `;
-      } else {
-        slotsHtml += `<div class="slot-item slot-empty">${i + 1}. ${t('freeSlot')}</div>`;
-      }
-    }
+  if (!visibleHeads.length) {
+    grid.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">${t('noHeadsForDate')}</div>`;
+  } else {
+    grid.innerHTML = visibleHeads.map(({ h, originalIdx }) => {
+      const unit = Math.round(h.totalCost / h.max);
+      const isFull = h.members.length >= h.max;
+      const createdStr = h.createdDate || '';
+      const statusBadge = isFull
+        ? `<span class="badge badge-ok">${t('headFullBadge')} (${h.members.length}/${h.max})</span>`
+        : `<span class="badge badge-warn">${h.members.length}/${h.max}</span>`;
 
-    return `
-      <div class="head-card">
-        <div class="head-header">
-          <div>
-            <strong>${t('headWord')} #${hIdx + 1}: ${h.phone}</strong>
-            <div style="font-size:12px; color:var(--text-muted);">${t('headPriceLbl')} ${h.totalCost} ₸ • ${t('headPerSlot')} ${unit} ₸</div>
+      let slotsHtml = '';
+      for (let i = 0; i < h.max; i++) {
+        const m = h.members[i];
+        if (m) {
+          slotsHtml += `
+            <div class="slot-item slot-filled">
+              <span>${i + 1}. ${m.phone} (${m.date})</span>
+              <button class="btn btn-sm btn-danger" style="padding:2px 7px; min-height:26px;" onclick="removeMemberFromHead(${originalIdx}, ${i})">✕</button>
+            </div>
+          `;
+        } else {
+          slotsHtml += `<div class="slot-item slot-empty">${i + 1}. ${t('freeSlot')}</div>`;
+        }
+      }
+
+      return `
+        <div class="head-card">
+          <div class="head-header">
+            <div>
+              <strong>${t('headWord')} #${originalIdx + 1}: ${h.phone}</strong> ${statusBadge}
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                ${t('headPriceLbl')} ${h.totalCost} ₸ • ${t('headPerSlot')} ${unit} ₸${createdStr ? ` • ${t('headCreatedLbl')} ${createdStr}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm btn-outline" onclick="editHead(${originalIdx})">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteHead(${originalIdx})">🗑️</button>
+            </div>
           </div>
-          <div style="display:flex; gap:4px;">
-            <button class="btn btn-sm btn-outline" onclick="editHead(${hIdx})">✏️</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteHead(${hIdx})">🗑️</button>
-          </div>
+          ${slotsHtml}
+          ${!isFull ? `
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <input type="tel" id="add-m-${originalIdx}" placeholder="${t('addNumPh')}">
+              <button class="btn btn-sm" onclick="addMemberToHead(${originalIdx})">${t('addBtn')}</button>
+            </div>
+          ` : ''}
         </div>
-        ${slotsHtml}
-        ${h.members.length < h.max ? `
-          <div style="display:flex; gap:6px; margin-top:8px;">
-            <input type="tel" id="add-m-${hIdx}" placeholder="${t('addNumPh')}">
-            <button class="btn btn-sm" onclick="addMemberToHead(${hIdx})">${t('addBtn')}</button>
-          </div>
-        ` : ''}
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   const opRecs = recordsDB.filter(r => r.op === currentDealerOp && inDateRange(r.date));
   const tbody = document.getElementById('op-day-history-tbody');
@@ -2744,17 +2821,18 @@ function saveHeadManual() {
   const totalCost = Number(document.getElementById('h-total').value || 10000);
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
+  const activeDate = filterFrom || isoToday();
   const list = headsDB[currentDealerOp];
+
   if (editingHeadIdx !== null) {
     list[editingHeadIdx].phone = phone;
     list[editingHeadIdx].max = max;
     list[editingHeadIdx].totalCost = totalCost;
     editingHeadIdx = null;
   } else {
-    list.push({ id: Date.now(), phone, max, totalCost, members: [] });
+    list.push({ id: Date.now(), phone, max, totalCost, createdDate: activeDate, members: [] });
   }
 
-  // Если были номера в очереди ожидания — автоматически заполняем ими новую главу
   flushWaitingNumbersIntoHeads(currentDealerOp);
 
   saveAllState();
@@ -2783,8 +2861,8 @@ function addMemberToHead(hIdx) {
   const phone = input.value.trim();
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
-  const today = isoToday();
-  if (isDuplicateRecord(today, currentDealerOp, phone)) {
+  const activeDate = filterFrom || isoToday();
+  if (isDuplicateRecord(activeDate, currentDealerOp, phone)) {
     toast(t('toastDuplicate'));
     return;
   }
@@ -2793,11 +2871,11 @@ function addMemberToHead(hIdx) {
   if (h.members.length >= h.max) { toast(t('toastNoHeadSlot')); return; }
 
   const unit = Math.round(h.totalCost / h.max);
-  h.members.push({ phone, date: today });
+  h.members.push({ phone, date: activeDate });
 
   const rec = {
     id: Date.now(),
-    date: today,
+    date: activeDate,
     op: currentDealerOp,
     phone,
     headLabel: `${t('headWord')} #${hIdx + 1} (${h.phone})`,
@@ -2805,7 +2883,7 @@ function addMemberToHead(hIdx) {
     revenue: opsConfig[currentDealerOp].sellPrice
   };
   recordsDB.push(rec);
-  ensureReminderFromDate(today, phone, currentDealerOp);
+  ensureReminderFromDate(activeDate, phone, currentDealerOp);
   saveAllState();
   pushRecordToGoogleSheet(rec);
 
@@ -2819,7 +2897,7 @@ function removeMemberFromHead(hIdx, mIdx) {
   renderOperatorTab();
 }
 
-/* ========== ПОСТАВЩИКИ (ЖАНАР И ДР. — АВТОМАТИЧЕСКИЙ ПОДСЧЁТ СУММЫ К ОПЛАТЕ) ========== */
+/* ========== ПОСТАВЩИКИ ========== */
 function addSupplier() {
   const name = document.getElementById('new-sup-name').value.trim();
   if (!name) return;
@@ -2916,8 +2994,8 @@ function addSupItem(sIdx, op) {
   const phone = input.value.trim();
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
-  const today = isoToday();
-  if (isDuplicateRecord(today, op, phone)) {
+  const activeDate = filterFrom || isoToday();
+  if (isDuplicateRecord(activeDate, op, phone)) {
     toast(t('toastDuplicate'));
     return;
   }
@@ -2925,10 +3003,10 @@ function addSupItem(sIdx, op) {
   const sup = suppliersDB[sIdx];
   const price = Number(sup.opPrices[op]);
 
-  sup.items.push({ id: Date.now(), op, phone, date: today, price });
+  sup.items.push({ id: Date.now(), op, phone, date: activeDate, price });
   const rec = {
     id: Date.now() + 1,
-    date: today,
+    date: activeDate,
     op,
     phone,
     headLabel: `Поставщик: ${sup.name}`,
@@ -2936,7 +3014,7 @@ function addSupItem(sIdx, op) {
     revenue: opsConfig[op].sellPrice
   };
   recordsDB.push(rec);
-  ensureReminderFromDate(today, phone, op);
+  ensureReminderFromDate(activeDate, phone, op);
   saveAllState();
   pushRecordToGoogleSheet(rec);
 
@@ -2988,10 +3066,10 @@ function manualAddPartnerNumber() {
 
   const partner = partnersDB[name];
   const price = partner.prices[op];
-  const today = isoToday();
+  const activeDate = filterFrom || isoToday();
 
   const res = autoRouteNewNumber({
-    date: today,
+    date: activeDate,
     op,
     phone,
     sourceTag: `Партнёр: ${name}`,
@@ -3003,7 +3081,7 @@ function manualAddPartnerNumber() {
     return;
   }
 
-  partner.items.push({ id: Date.now(), date: today, op, phone, price });
+  partner.items.push({ id: Date.now(), date: activeDate, op, phone, price });
   saveAllState();
 
   document.getElementById('p-add-phone').value = '';
