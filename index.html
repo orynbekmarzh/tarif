@@ -16,6 +16,7 @@
   --text-muted: #8c5d72;
   --whatsapp: #25D366;
   --kaspi-red: #f14635;
+  --halyk-green: #00805f;
   --shadow: 0 8px 24px rgba(240, 101, 149, 0.14);
 }
 
@@ -216,9 +217,16 @@ h3 { color: var(--pink-accent); margin-bottom: 10px; font-size: 16px; }
   background: var(--kaspi-red);
   color: white;
   width: 100%;
-  box-shadow: 0 4px 12px rgba(241, 70, 53, 0.28);
+  box-shadow: 0 4px 12px rgba(241, 70, 53, 0.26);
 }
 .btn-kaspi:hover { background: #d93829; }
+.btn-halyk {
+  background: var(--halyk-green);
+  color: white;
+  width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 128, 95, 0.24);
+}
+.btn-halyk:hover { background: #00664c; }
 .btn-gsheet { background: #2b8a3e; color: white; }
 .btn-gsheet:hover { background: #237032; }
 .btn-import { background: #e6fcf5; color: #087f5b; border: 1.5px solid #38d9a9; }
@@ -317,7 +325,7 @@ input:focus, select:focus, textarea:focus {
   line-height: 1.35;
 }
 
-.kaspi-box {
+.pay-box {
   background: #fff5f7;
   border: 2.5px dashed #ff8787;
   border-radius: 15px;
@@ -325,20 +333,26 @@ input:focus, select:focus, textarea:focus {
   margin: 14px 0 18px;
   text-align: center;
 }
-.kaspi-step-title {
+.pay-step-title {
   font-size: 16.5px;
   font-weight: 800;
   color: #e03131;
+  margin-bottom: 4px;
+}
+.pay-step-sub {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-dark);
   margin-bottom: 6px;
 }
-.kaspi-num {
+.pay-num {
   font-size: 24px;
   font-weight: 900;
   color: #e03131;
   margin: 6px 0;
   letter-spacing: 0.5px;
 }
-.kaspi-owner {
+.pay-owner {
   font-size: 18px;
   font-weight: 800;
   color: var(--text-dark);
@@ -348,10 +362,10 @@ input:focus, select:focus, textarea:focus {
   border-radius: 10px;
   margin-bottom: 12px;
 }
-.kaspi-btns {
+.pay-btns {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .ussd-box {
@@ -624,13 +638,14 @@ th { background: var(--pink-light); color: var(--pink-accent); }
       <div class="tariff-box" id="c-tariff-box"></div>
 
       <div id="c-step1">
-        <div class="kaspi-box">
-          <div class="kaspi-step-title" id="c-kaspi-title">2. Алдымен Kaspi арқылы төлем жасаңыз:</div>
-          <div class="kaspi-num">+7 747 918 09 64</div>
-          <div class="kaspi-owner" id="c-kaspi-owner">Алушы: Маржан</div>
-          <div class="kaspi-btns">
-            <button class="btn btn-kaspi" id="c-open-kaspi-btn" onclick="copyAndOpenKaspi()">💳 Kaspi-де төлеу (нөмір көшіріледі)</button>
-            <button class="btn btn-sm btn-outline" id="c-copy-btn" onclick="copyKaspi()">📋 Тек Kaspi нөмірін көшіру</button>
+        <div class="pay-box">
+          <div class="pay-step-title" id="c-pay-title">2. Алдымен төлем жасаңыз:</div>
+          <div class="pay-step-sub" id="c-pay-sub">Kaspi Bank немесе Halyk Bank арқылы аударуға болады</div>
+          <div class="pay-num">+7 747 918 09 64</div>
+          <div class="pay-owner" id="c-pay-owner">Алушы: Маржан</div>
+          <div class="pay-btns">
+            <button class="btn btn-kaspi" id="c-open-kaspi-btn" onclick="payViaKaspi()">💳 Kaspi Bank-пен төлеу</button>
+            <button class="btn btn-halyk" id="c-open-halyk-btn" onclick="payViaHalyk()">🏦 Halyk Bank-пен төлеу</button>
           </div>
         </div>
 
@@ -719,15 +734,16 @@ th { background: var(--pink-light); color: var(--pink-accent); }
   <!-- 4. КАБИНЕТ ДИЛЕРА -->
   <div id="dealer-view" class="hidden">
 
-    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ (СИНХРОНИЗАЦИЯ + ИМПОРТ + СКАЧИВАНИЕ) -->
+    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ (СИНХРОНИЗАЦИЯ + ПОЛНЫЙ ИМПОРТ + СКАЧИВАНИЕ) -->
     <div class="gsheet-bar">
       <div class="gsheet-controls">
         <strong style="color:#2b8a3e; font-size:13.5px;" id="gs-title">📊 Google Таблица:</strong>
-        <input type="url" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:190px; background:white; border-color:#8ce99a; font-size:13.5px; padding:7px 10px;" onchange="saveGoogleSheetUrl(this.value)">
+        <input type="url" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:180px; background:white; border-color:#8ce99a; font-size:13.5px; padding:7px 10px;" onchange="saveGoogleSheetUrl(this.value)">
         <button class="btn btn-sm btn-gsheet" id="gs-sync-btn" onclick="syncAllToGoogleSheet()">☁️ Google Таблицаға қосу</button>
         <button class="btn btn-sm btn-import" id="gs-import-btn" onclick="triggerGoogleSheetImport()">📤 Google Таблицадан импорттау</button>
         <button class="btn btn-sm btn-outline" id="gs-csv-btn" onclick="downloadGoogleSheetFile()">📥 Google Таблица жүктеу</button>
-        <input type="file" id="gs-import-file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleGoogleSheetImportFile(event)">
+        <button class="btn btn-sm btn-outline" id="gs-backup-btn" onclick="downloadFullBackupJson()">💾 Резерв (JSON)</button>
+        <input type="file" id="gs-import-file" accept=".csv,.tsv,.txt,.json" class="hidden" onchange="handleGoogleSheetImportFile(event)">
       </div>
       <span id="gs-status" style="font-size:12px; font-weight:700; color:#2b8a3e;"></span>
     </div>
@@ -973,7 +989,7 @@ const DEALER_LOGIN = 'marzhan_dealer';
 const DEALER_PASS = 'Pink2026!';
 
 const DEALER_WA = '77479180964';
-const KASPI_PHONE_RAW = '+77479180964';
+const PAY_PHONE_RAW = '+77479180964';
 const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
 const STORAGE_KEY = 'marjan_tarif_db_v2';
 const GSHEET_URL_KEY = 'marjan_tarif_gsheet_url';
@@ -993,19 +1009,22 @@ const I18N = {
     gsSyncBtn: '☁️ Google Таблицаға қосу',
     gsImportBtn: '📤 Google Таблицадан импорттау',
     gsCsvBtn: '📥 Google Таблица жүктеу',
+    gsBackupBtn: '💾 Резерв (JSON)',
     gsSavedUrl: 'Google Таблица сілтемесі сақталды!',
     gsNeedUrl: 'Алдымен Google Apps Script сілтемесін енгізіңіз немесе жүктеу батырмасын басыңыз.',
     gsSyncedOk: 'Google Таблицаға жіберілді!',
-    gsImportedOk: 'Google Таблицадан сәтті импортталды:',
-    gsImportEmpty: 'Файлдан жазбалар табылмады. Google Таблицаны CSV (.csv) форматта жүктеп таңдаңыз.',
+    gsImportedOk: 'Барлық бөлімдерге сәтті импортталды (жаңа):',
+    gsImportedDup: 'Қайталанғандар өткізілді:',
+    gsImportEmpty: 'Файлдан жаңа жазбалар табылмады. Google Таблицаны CSV (.csv) форматта жүктеп таңдаңыз.',
 
     cBadge: '🟢 Орындар 24/7 бар',
     cTitle: 'Отбасылық тарифке қосылу',
     cLblOp: '1. Операторды таңдаңыз:',
-    cKaspiTitle: '2. Алдымен Kaspi арқылы төлем жасаңыз:',
-    cKaspiOwner: 'Алушы: Маржан',
-    cOpenKaspiBtn: '💳 Kaspi-де төлеу (нөмір көшіріледі)',
-    cCopyBtn: '📋 Тек Kaspi нөмірін көшіру',
+    cPayTitle: '2. Алдымен төлем жасаңыз:',
+    cPaySub: 'Kaspi Bank немесе Halyk Bank арқылы аударуға болады',
+    cPayOwner: 'Алушы: Маржан',
+    cOpenKaspiBtn: '💳 Kaspi Bank-пен төлеу',
+    cOpenHalykBtn: '🏦 Halyk Bank-пен төлеу',
     cLblPhone: '3. Қосылатын нөміріңізді жазыңыз:',
     cPhonePh: '+7 7__ ___ __ __',
     cLblSender: '4. Атыңызды жазыңыз:',
@@ -1099,8 +1118,8 @@ const I18N = {
     stNumTitle: '📲 Күндер бойынша қосылған нөмір саны',
     noData: 'Деректер жоқ',
 
-    toastCopied: 'Kaspi нөмірі көшірілді: +7 747 918 09 64',
-    toastKaspiOpening: 'Нөмір көшірілді! Kaspi қосымшасы ашылуда...',
+    toastKaspiOpening: 'Нөмір көшірілді (+7 747 918 09 64)! Kaspi Bank ашылуда...',
+    toastHalykOpening: 'Нөмір көшірілді (+7 747 918 09 64)! Halyk Bank ашылуда...',
     toastEnterPhone: 'Қосылатын нөміріңізді жазыңыз!',
     toastEnterSender: 'Атыңызды жазыңыз!',
     toastSaved: 'Сақталды!',
@@ -1122,19 +1141,22 @@ const I18N = {
     gsSyncBtn: '☁️ Добавить в Google Таблицу',
     gsImportBtn: '📤 Импорт из Google Таблицы',
     gsCsvBtn: '📥 Скачать для Google Таблиц',
+    gsBackupBtn: '💾 Резерв (JSON)',
     gsSavedUrl: 'Ссылка Google Таблицы сохранена!',
     gsNeedUrl: 'Вставьте ссылку Google Apps Script или скачайте файл для Google Таблиц.',
     gsSyncedOk: 'Отправлено в Google Таблицу!',
-    gsImportedOk: 'Успешно импортировано из Google Таблицы:',
-    gsImportEmpty: 'Записи не найдены. Скачайте вашу Google Таблицу в формате CSV (.csv) и выберите её.',
+    gsImportedOk: 'Успешно импортировано во все разделы (новых):',
+    gsImportedDup: 'Дубликатов пропущено:',
+    gsImportEmpty: 'Новых записей не найдено. Скачайте вашу Google Таблицу в формате CSV (.csv) и выберите её.',
 
     cBadge: '🟢 Места есть 24/7',
     cTitle: 'Подключение к семейному тарифу',
     cLblOp: '1. Выберите оператора:',
-    cKaspiTitle: '2. Сначала сделайте оплату на Kaspi:',
-    cKaspiOwner: 'Получатель: Маржан',
-    cOpenKaspiBtn: '💳 Оплатить в Kaspi (номер скопируется)',
-    cCopyBtn: '📋 Скопировать только номер Kaspi',
+    cPayTitle: '2. Сначала сделайте оплату:',
+    cPaySub: 'Можно оплатить через Kaspi Bank или Halyk Bank',
+    cPayOwner: 'Получатель: Маржан',
+    cOpenKaspiBtn: '💳 Оплатить через Kaspi Bank',
+    cOpenHalykBtn: '🏦 Оплатить через Halyk Bank',
     cLblPhone: '3. Напишите номер для подключения:',
     cPhonePh: '+7 7__ ___ __ __',
     cLblSender: '4. Напишите ваше имя:',
@@ -1228,8 +1250,8 @@ const I18N = {
     stNumTitle: '📲 Количество подключенных номеров по дням',
     noData: 'Нет данных',
 
-    toastCopied: 'Номер Kaspi скопирован: +7 747 918 09 64',
-    toastKaspiOpening: 'Номер скопирован! Открываем приложение Kaspi...',
+    toastKaspiOpening: 'Номер скопирован (+7 747 918 09 64)! Открываем Kaspi Bank...',
+    toastHalykOpening: 'Номер скопирован (+7 747 918 09 64)! Открываем Halyk Bank...',
     toastEnterPhone: 'Напишите номер для подключения!',
     toastEnterSender: 'Напишите ваше имя!',
     toastSaved: 'Сохранено!',
@@ -1250,6 +1272,11 @@ function isoToday() {
 function defaultReminderDay() {
   const todayDay = new Date().getDate();
   return todayDay > 1 ? todayDay - 1 : 3;
+}
+
+function normalizePhoneKey(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
 let lang = 'kk';
@@ -1416,7 +1443,7 @@ let recordsDB = [
   { id: 3, date: isoToday(), op: 'Activ', phone: '+7 701 888 77 66', headLabel: 'Глава #1 (+7 701 100 00 01)', cost: 1667, revenue: 3500 }
 ];
 
-/* ========== СОХРАНЕНИЕ В ПАМЯТЬ, СИНХРОНИЗАЦИЯ И ИМПОРТ GOOGLE ТАБЛИЦЫ ========== */
+/* ========== СОХРАНЕНИЕ В ПАМЯТЬ, СИНХРОНИЗАЦИЯ И УМНЫЙ ИМПОРТ ========== */
 function saveAllState() {
   try {
     const state = { headsDB, suppliersDB, partnersDB, remindersByDay, recordsDB };
@@ -1483,6 +1510,89 @@ function syncAllToGoogleSheet() {
   .catch(() => {});
 }
 
+function ensureReminderFromDate(dateStr, phone, op) {
+  const parts = String(dateStr || '').split('-');
+  const dayNum = parts.length === 3 ? Number(parts[2]) : new Date().getDate();
+  if (!dayNum || dayNum < 1 || dayNum > 31) return;
+  if (!remindersByDay[dayNum]) remindersByDay[dayNum] = [];
+
+  const pKey = normalizePhoneKey(phone);
+  const exists = remindersByDay[dayNum].some(r => normalizePhoneKey(r.phone) === pKey && r.op === op);
+  if (!exists) {
+    remindersByDay[dayNum].push({ id: Date.now() + Math.random(), phone, op });
+  }
+}
+
+function distributeRecordToAllSections(rec) {
+  const { date, op, phone, headLabel, cost, revenue } = rec;
+  const pKey = normalizePhoneKey(phone);
+
+  // 1. Добавляем в Ежемесячные напоминания по числу месяца
+  ensureReminderFromDate(date, phone, op);
+
+  const labelLower = (headLabel || '').toLowerCase();
+
+  // 2. Если источник — Поставщик, распределяем в раздел Поставщики
+  if (labelLower.includes('поставщик')) {
+    const supName = headLabel.replace(/поставщик\s*:\s*/i, '').trim() || 'Поставщик';
+    let sup = suppliersDB.find(s => s.name.toLowerCase() === supName.toLowerCase());
+    if (!sup) {
+      sup = {
+        id: Date.now() + Math.random(),
+        name: supName,
+        enabledOps: { Tele2: true, Activ: true, Altel: true, Beeline: true },
+        opPrices: { Tele2: 2100, Activ: 2300, Altel: 2200, Beeline: 2500 },
+        items: []
+      };
+      suppliersDB.push(sup);
+    }
+    sup.enabledOps[op] = true;
+    const existsInSup = sup.items.some(it => it.date === date && it.op === op && normalizePhoneKey(it.phone) === pKey);
+    if (!existsInSup) {
+      sup.items.push({ id: Date.now() + Math.random(), op, phone, date, price: cost || sup.opPrices[op] || 0 });
+    }
+    return;
+  }
+
+  // 3. Если источник — Партнёр (или Делдал из старых таблиц), распределяем в раздел Партнёры
+  if (labelLower.includes('партнёр') || labelLower.includes('партнер') || labelLower.includes('делдал')) {
+    const pName = headLabel.replace(/(партнёр|партнер|делдал)\s*:\s*/i, '').trim() || 'Партнёр';
+    if (!partnersDB[pName]) {
+      partnersDB[pName] = { prices: { Tele2: 2200, Activ: 2400, Altel: 2300, Beeline: 2600 }, items: [] };
+    }
+    const partner = partnersDB[pName];
+    const existsInPartner = partner.items.some(it => it.date === date && it.op === op && normalizePhoneKey(it.phone) === pKey);
+    if (!existsInPartner) {
+      partner.items.push({ id: Date.now() + Math.random(), date, op, phone, price: revenue || partner.prices[op] || 2200 });
+    }
+    return;
+  }
+
+  // 4. Если указана Глава / Басшы — добавляем в слоты оператора
+  if (labelLower.includes('глава') || labelLower.includes('басшы')) {
+    const opHeads = headsDB[op] || [];
+    const alreadyInHead = opHeads.some(h => h.members.some(m => normalizePhoneKey(m.phone) === pKey && m.date === date));
+    if (!alreadyInHead) {
+      const numMatch = headLabel.match(/#\s*(\d+)/);
+      const targetIdx = numMatch ? Math.max(0, Number(numMatch[1]) - 1) : 0;
+      while (opHeads.length <= targetIdx) {
+        opHeads.push({
+          id: Date.now() + Math.random(),
+          phone: `+7 700 000 00 0${opHeads.length + 1}`,
+          max: 6,
+          totalCost: 10000,
+          unitCost: 1667,
+          members: []
+        });
+      }
+      const targetHead = opHeads[targetIdx];
+      if (targetHead.members.length < targetHead.max) {
+        targetHead.members.push({ phone, date });
+      }
+    }
+  }
+}
+
 function triggerGoogleSheetImport() {
   document.getElementById('gs-import-file').click();
 }
@@ -1538,21 +1648,43 @@ function handleGoogleSheetImportFile(event) {
   const reader = new FileReader();
   reader.onload = function(e) {
     const text = (e.target.result || '').replace(/^\uFEFF/, '');
+
+    // Поддержка восстановления из полного JSON-резерва
+    if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed.headsDB) headsDB = parsed.headsDB;
+        if (parsed.suppliersDB) suppliersDB = parsed.suppliersDB;
+        if (parsed.partnersDB) partnersDB = parsed.partnersDB;
+        if (parsed.remindersByDay) remindersByDay = parsed.remindersByDay;
+        if (parsed.recordsDB) recordsDB = parsed.recordsDB;
+        saveAllState();
+        clearDateFilter();
+        populateReminderDays();
+        renderPartnerView();
+        refreshActiveDealerTab();
+        toast(t('toastSaved'));
+        event.target.value = '';
+        return;
+      } catch (err) {}
+    }
+
     const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
     if (!lines.length) {
       toast(t('gsImportEmpty'));
+      event.target.value = '';
       return;
     }
 
     const firstLine = lines[0];
     const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',');
     let importedCount = 0;
+    let skippedDuplicates = 0;
 
     lines.forEach((line, idx) => {
       const cols = parseCsvLine(line, delimiter);
       if (cols.length < 3) return;
 
-      // Пропускаем строку заголовков
       const joinedLow = cols.join(' ').toLowerCase();
       if (idx === 0 && (joinedLow.includes('оператор') || joinedLow.includes('дата') || joinedLow.includes('күні') || joinedLow.includes('нөмір') || joinedLow.includes('номер'))) {
         return;
@@ -1563,11 +1695,18 @@ function handleGoogleSheetImportFile(event) {
       const phoneVal = cols[2] || '';
       if (!phoneVal) return;
 
-      const headVal = cols[3] || 'Google Таблица (импорт)';
+      const pKey = normalizePhoneKey(phoneVal);
+      const isDuplicate = recordsDB.some(r => r.date === dateVal && r.op === opVal && normalizePhoneKey(r.phone) === pKey);
+      if (isDuplicate) {
+        skippedDuplicates++;
+        return;
+      }
+
+      const headVal = (cols[3] || 'Google Таблица (импорт)').replace(/делдал/gi, 'Партнёр');
       const costVal = Number(String(cols[4] || '0').replace(/[^\d.-]/g, '')) || 0;
       const revVal = Number(String(cols[5] || '0').replace(/[^\d.-]/g, '')) || opsConfig[opVal]?.sellPrice || 0;
 
-      recordsDB.push({
+      const newRec = {
         id: Date.now() + idx + Math.random(),
         date: dateVal,
         op: opVal,
@@ -1575,17 +1714,23 @@ function handleGoogleSheetImportFile(event) {
         headLabel: headVal,
         cost: costVal,
         revenue: revVal
-      });
+      };
+
+      recordsDB.push(newRec);
+      distributeRecordToAllSections(newRec);
       importedCount++;
     });
 
     event.target.value = '';
-    if (importedCount > 0) {
+    if (importedCount > 0 || skippedDuplicates > 0) {
       saveAllState();
       clearDateFilter();
+      populateReminderDays();
+      renderPartnerView();
       refreshActiveDealerTab();
-      document.getElementById('gs-status').innerText = `✅ ${t('gsImportedOk')} ${importedCount}`;
-      toast(`${t('gsImportedOk')} ${importedCount}`);
+      const statusText = `✅ ${t('gsImportedOk')} ${importedCount}` + (skippedDuplicates ? ` (${t('gsImportedDup')} ${skippedDuplicates})` : '');
+      document.getElementById('gs-status').innerText = statusText;
+      toast(statusText);
     } else {
       toast(t('gsImportEmpty'));
     }
@@ -1612,8 +1757,18 @@ function downloadGoogleSheetFile() {
   link.click();
 }
 
+function downloadFullBackupJson() {
+  const state = { headsDB, suppliersDB, partnersDB, remindersByDay, recordsDB };
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Marjan_tarif_backup_${isoToday()}.json`;
+  link.click();
+}
+
 function addRecordAndSync(record) {
   recordsDB.push(record);
+  ensureReminderFromDate(record.date, record.phone, record.op);
   saveAllState();
   pushRecordToGoogleSheet(record);
 }
@@ -1645,14 +1800,16 @@ function applyLanguageTexts() {
   document.getElementById('gs-sync-btn').innerText = t('gsSyncBtn');
   document.getElementById('gs-import-btn').innerText = t('gsImportBtn');
   document.getElementById('gs-csv-btn').innerText = t('gsCsvBtn');
+  document.getElementById('gs-backup-btn').innerText = t('gsBackupBtn');
 
   document.getElementById('c-badge').innerText = t('cBadge');
   document.getElementById('c-title').innerText = t('cTitle');
   document.getElementById('c-lbl-op').innerText = t('cLblOp');
-  document.getElementById('c-kaspi-title').innerText = t('cKaspiTitle');
-  document.getElementById('c-kaspi-owner').innerText = t('cKaspiOwner');
+  document.getElementById('c-pay-title').innerText = t('cPayTitle');
+  document.getElementById('c-pay-sub').innerText = t('cPaySub');
+  document.getElementById('c-pay-owner').innerText = t('cPayOwner');
   document.getElementById('c-open-kaspi-btn').innerText = t('cOpenKaspiBtn');
-  document.getElementById('c-copy-btn').innerText = t('cCopyBtn');
+  document.getElementById('c-open-halyk-btn').innerText = t('cOpenHalykBtn');
   document.getElementById('c-lbl-phone').innerText = t('cLblPhone');
   document.getElementById('c-phone').placeholder = t('cPhonePh');
   document.getElementById('c-lbl-sender').innerText = t('cLblSender');
@@ -1844,17 +2001,20 @@ function copyTextSafe(text) {
   }
 }
 
-function copyKaspi() {
-  copyTextSafe(KASPI_PHONE_RAW);
-  toast(t('toastCopied'));
-}
-
-function copyAndOpenKaspi() {
-  copyTextSafe(KASPI_PHONE_RAW);
+function payViaKaspi() {
+  copyTextSafe(PAY_PHONE_RAW);
   toast(t('toastKaspiOpening'));
   setTimeout(() => {
     window.open('https://kaspi.kz/transfers', '_blank');
-  }, 450);
+  }, 400);
+}
+
+function payViaHalyk() {
+  copyTextSafe(PAY_PHONE_RAW);
+  toast(t('toastHalykOpening'));
+  setTimeout(() => {
+    window.open('https://homebank.kz/transfers', '_blank');
+  }, 400);
 }
 
 function renderClientStep2Content() {
