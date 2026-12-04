@@ -56,7 +56,6 @@ header {
   text-shadow: 0 1px 2px rgba(232, 89, 139, 0.25);
 }
 
-/* Незаметная белая точка в самом правом верхнем углу */
 .tiny-dealer-btn {
   position: fixed;
   top: 6px;
@@ -274,7 +273,6 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--pink-primary);
 }
 
-/* Крупные и чёткие стили для клиентской страницы */
 #client-view .card { padding: 20px 16px; }
 #client-view h2 { font-size: 22px; line-height: 1.3; }
 #client-view label { font-size: 16.5px; font-weight: 800; color: var(--pink-accent); margin-bottom: 8px; }
@@ -284,7 +282,6 @@ input:focus, select:focus, textarea:focus {
 #client-view .btn { font-size: 16.5px; padding: 14px 16px; min-height: 50px; }
 #client-view .btn-sm { font-size: 14.5px; padding: 9px 12px; min-height: 40px; }
 
-/* Компактный блок предварительной записи (если свой тариф ещё не закончился) */
 .prebook-wrap {
   margin-top: 16px;
   border-top: 1.5px dashed var(--pink-soft);
@@ -671,7 +668,6 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 </head>
 <body>
 
-<!-- Незаметная белая точка в самом правом верхнем углу для входа дилера -->
 <button class="tiny-dealer-btn" id="tiny-dealer-trigger" aria-label="Dealer login" onclick="openAuthModal()"></button>
 
 <header>
@@ -745,7 +741,6 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 
         <button class="btn" style="width: 100%; margin-top: 6px;" id="c-paid-btn" onclick="clientGoToUssd()">✅ Төледім, келесі қадамға өту</button>
 
-        <!-- КОМПАКТНАЯ ЗАПИСЬ, ЕСЛИ ТЕКУЩИЙ ТАРИФ ЕЩЁ НЕ ЗАКОНЧИЛСЯ (БЕЗ ОПЛАТЫ) -->
         <div class="prebook-wrap">
           <button type="button" class="prebook-toggle-btn" onclick="togglePrebookPanel()">
             <span id="c-prebook-toggle-text">⏳ Өз тарифіңіз әлі бітпеді ме? Алдын ала жазылу</span>
@@ -848,14 +843,15 @@ th { background: var(--pink-light); color: var(--pink-accent); }
   <!-- 4. КАБИНЕТ ДИЛЕРА -->
   <div id="dealer-view" class="hidden">
 
-    <!-- ПАНЕЛЬ GOOGLE ТАБЛИЦЫ -->
+    <!-- ПАНЕЛЬ ОБЩЕЙ ОБЛАЧНОЙ БАЗЫ / GOOGLE ТАБЛИЦЫ -->
     <div class="gsheet-bar">
       <div class="gsheet-controls">
-        <strong style="color:#2b8a3e; font-size:13.5px;" id="gs-title">📊 Google Таблица:</strong>
+        <strong style="color:#2b8a3e; font-size:13.5px;" id="gs-title">☁️ Ортақ база (Google Таблица):</strong>
         <input type="url" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:180px; background:white; border-color:#8ce99a; font-size:13.5px; padding:7px 10px;" onchange="saveGoogleSheetUrl(this.value)">
-        <button class="btn btn-sm btn-gsheet" id="gs-sync-btn" onclick="syncAllToGoogleSheet()">☁️ Google Таблицаға қосу</button>
-        <button class="btn btn-sm btn-import" id="gs-import-btn" onclick="triggerGoogleSheetImport()">📤 Google Таблицадан импорттау</button>
-        <button class="btn btn-sm btn-outline" id="gs-csv-btn" onclick="downloadGoogleSheetFile()">📥 Google Таблица жүктеу</button>
+        <button class="btn btn-sm btn-gsheet" id="gs-pull-btn" onclick="pullFromCloudDatabase(true)">🔄 Базаны жаңарту</button>
+        <button class="btn btn-sm btn-gsheet" id="gs-sync-btn" onclick="syncAllToGoogleSheet()">☁️ Бұлтқа сақтау</button>
+        <button class="btn btn-sm btn-import" id="gs-import-btn" onclick="triggerGoogleSheetImport()">📤 Файлдан импорт</button>
+        <button class="btn btn-sm btn-outline" id="gs-csv-btn" onclick="downloadGoogleSheetFile()">📥 Excel/CSV жүктеу</button>
         <button class="btn btn-sm btn-outline" id="gs-backup-btn" onclick="downloadFullBackupJson()">💾 Резерв (JSON)</button>
         <input type="file" id="gs-import-file" accept=".csv,.tsv,.txt,.json" class="hidden" onchange="handleGoogleSheetImportFile(event)">
       </div>
@@ -996,7 +992,6 @@ th { background: var(--pink-light); color: var(--pink-accent); }
         </div>
       </div>
 
-      <!-- ОЧЕРЕДЬ ОЖИДАНИЯ -->
       <div id="op-waiting-container"></div>
 
       <div class="heads-grid" id="heads-grid"></div>
@@ -1102,15 +1097,23 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 <div id="toast"></div>
 
 <script>
-// Единственные логин и пароль для входа в кабинет дилера
+const SHARED_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxMXXtPJxCqL1XmX78RwCjZKdyCUOCnqMJw6NhCWc-ncwgRrNGkFP13IVCf1CvsFRKx/exec';
+
 const DEALER_LOGIN = 'marzhan_dealer';
 const DEALER_PASS = 'Pink2026!';
 
 const DEALER_WA = '77479180964';
 const PAY_PHONE_RAW = '+77479180964';
 const OPS = ['Tele2', 'Activ', 'Altel', 'Beeline'];
-const STORAGE_KEY = 'marjan_tarif_db_v2';
+const STORAGE_KEY = 'marjan_tarif_db_v3';
 const GSHEET_URL_KEY = 'marjan_tarif_gsheet_url';
+
+function getCloudUrl() {
+  const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+  if (saved && saved.startsWith('http')) return saved;
+  if (SHARED_CLOUD_URL && SHARED_CLOUD_URL.startsWith('http')) return SHARED_CLOUD_URL.trim();
+  return '';
+}
 
 const I18N = {
   kk: {
@@ -1123,15 +1126,17 @@ const I18N = {
     dnavStats: '📈 Статистика',
     dnavLogout: '🚪 Шығу',
 
-    gsTitle: '📊 Google Таблица:',
-    gsSyncBtn: '☁️ Google Таблицаға қосу',
-    gsImportBtn: '📤 Google Таблицадан импорттау',
-    gsCsvBtn: '📥 Google Таблица жүктеу',
+    gsTitle: '☁️ Ортақ база (Google Таблица):',
+    gsPullBtn: '🔄 Базаны жаңарту',
+    gsSyncBtn: '☁️ Бұлтқа сақтау',
+    gsImportBtn: '📤 Файлдан импорт',
+    gsCsvBtn: '📥 Excel/CSV жүктеу',
     gsBackupBtn: '💾 Резерв (JSON)',
-    gsSavedUrl: 'Google Таблица сілтемесі сақталды!',
-    gsNeedUrl: 'Алдымен Google Apps Script сілтемесін енгізіңіз немесе жүктеу батырмасын басыңыз.',
-    gsSyncedOk: 'Google Таблицаға жіберілді!',
-    gsImportedOk: 'Барлық бөлімдерге сәтті импортталды (жаңа):',
+    gsSavedUrl: 'Ортақ база сілтемесі сақталды!',
+    gsNeedUrl: 'Google Apps Script сілтемесін енгізіңіз — сонда барлық телефондар мен компьютерлерде база бірдей болады.',
+    gsSyncedOk: 'Ортақ базаға сақталды!',
+    gsPulledOk: 'Ортақ база жаңартылды!',
+    gsImportedOk: 'Сәтті импортталды (жаңа):',
     gsImportedDup: 'Қайталанғандар өткізілді:',
     gsImportEmpty: 'Файлдан жаңа жазбалар табылмады.',
 
@@ -1271,15 +1276,17 @@ const I18N = {
     dnavStats: '📈 Статистика',
     dnavLogout: '🚪 Выход',
 
-    gsTitle: '📊 Google Таблица:',
-    gsSyncBtn: '☁️ Добавить в Google Таблицу',
-    gsImportBtn: '📤 Импорт из Google Таблицы',
-    gsCsvBtn: '📥 Скачать для Google Таблиц',
+    gsTitle: '☁️ Общая база (Google Таблица):',
+    gsPullBtn: '🔄 Обновить базу',
+    gsSyncBtn: '☁️ Сохранить в облако',
+    gsImportBtn: '📤 Импорт из файла',
+    gsCsvBtn: '📥 Скачать Excel/CSV',
     gsBackupBtn: '💾 Резерв (JSON)',
-    gsSavedUrl: 'Ссылка Google Таблицы сохранена!',
-    gsNeedUrl: 'Вставьте ссылку Google Apps Script или скачайте файл для Google Таблиц.',
-    gsSyncedOk: 'Отправлено в Google Таблицу!',
-    gsImportedOk: 'Успешно импортировано во все разделы (новых):',
+    gsSavedUrl: 'Ссылка общей базы сохранена!',
+    gsNeedUrl: 'Вставьте ссылку Google Apps Script — тогда база станет одинаковой на всех телефонах и компьютерах.',
+    gsSyncedOk: 'Сохранено в общую базу!',
+    gsPulledOk: 'Общая база обновлена!',
+    gsImportedOk: 'Успешно импортировано (новых):',
     gsImportedDup: 'Дубликатов пропущено:',
     gsImportEmpty: 'Новых записей не найдено.',
 
@@ -1423,7 +1430,6 @@ function isoToday() {
   return `${y}-${m}-${d}`;
 }
 
-// Будущий день (+1 день к сегодняшнему: если сегодня 4-е, вернёт 5-е)
 function tomorrowReminderDay() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1448,6 +1454,7 @@ let filterFrom = lastKnownToday;
 let filterTo = lastKnownToday;
 let editingRecordId = null;
 let editingHeadIdx = null;
+let isCloudSyncing = false;
 
 const opsConfig = {
   Tele2: {
@@ -1542,7 +1549,7 @@ const opsConfig = {
         '📱 Басқа операторларға — 700 минут',
         '⏳ Мерзімі — 1 ай'
       ],
-      appInstruction: '📲 Beeline-да арнайы USSD команда жоқ. «Мой Beeline» қосымшасына кіріп, алдыңғы тарифіңізді өшірііз.'
+      appInstruction: '📲 Beeline-да арнайы USSD команда жоқ. «Мой Beeline» қосымшасына кіріп, алдыңғы тарифіңізді өшіріңіз.'
     },
     ru: {
       title: 'Beeline семейный',
@@ -1600,7 +1607,7 @@ let remindersByDay = {
 
 let recordsDB = [];
 
-/* ========== ОЧИСТКА ДУБЛИКАТОВ И ХРАНЕНИЕ ДАННЫХ ========== */
+/* ========== ОЧИСТКА ДУБЛИКАТОВ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ========== */
 function deduplicateAllData() {
   const seenRecords = new Set();
   recordsDB = recordsDB.filter(r => {
@@ -1664,34 +1671,142 @@ function deduplicateAllData() {
   });
 }
 
-function saveAllState() {
+function getFullStateObject() {
+  return { headsDB, suppliersDB, partnersDB, waitingQueue, remindersByDay, recordsDB };
+}
+
+function applyFullStateObject(state) {
+  if (!state || typeof state !== 'object') return;
+  if (state.headsDB) headsDB = state.headsDB;
+  if (state.suppliersDB) suppliersDB = state.suppliersDB;
+  if (state.partnersDB) partnersDB = state.partnersDB;
+  if (state.waitingQueue) waitingQueue = state.waitingQueue;
+  if (state.remindersByDay) remindersByDay = state.remindersByDay;
+  if (Array.isArray(state.recordsDB)) recordsDB = state.recordsDB;
   deduplicateAllData();
   try {
-    const state = { headsDB, suppliersDB, partnersDB, waitingQueue, remindersByDay, recordsDB };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getFullStateObject()));
+  } catch (e) {}
+}
+
+function saveAllState(pushToCloud = true) {
+  deduplicateAllData();
+  const state = getFullStateObject();
+  try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
+  if (pushToCloud) {
+    pushFullStateToCloud(state);
+  }
 }
 
 function loadAllState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.headsDB) headsDB = parsed.headsDB;
-      if (parsed.suppliersDB) suppliersDB = parsed.suppliersDB;
-      if (parsed.partnersDB) partnersDB = parsed.partnersDB;
-      if (parsed.waitingQueue) waitingQueue = parsed.waitingQueue;
-      if (parsed.remindersByDay) remindersByDay = parsed.remindersByDay;
-      if (parsed.recordsDB) recordsDB = parsed.recordsDB;
-      deduplicateAllData();
+      applyFullStateObject(JSON.parse(raw));
     }
-    const savedUrl = localStorage.getItem(GSHEET_URL_KEY) || '';
     const urlInput = document.getElementById('gs-webhook-url');
-    if (urlInput) urlInput.value = savedUrl;
+    if (urlInput) urlInput.value = getCloudUrl();
   } catch (e) {}
 }
 
-/* ========== АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ ДАТЫ КАЖДЫЙ ДЕНЬ ========== */
+function pushFullStateToCloud(state) {
+  const url = getCloudUrl();
+  if (!url) return;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'sync_all', state })
+  }).catch(() => {});
+}
+
+// Отправка заявки клиента или партнёра с ЛЮБОГО устройства в общую облачную базу
+function sendCustomerEventToCloud(eventPayload) {
+  const url = getCloudUrl();
+  if (!url) return;
+  fetch(url)
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.ok && res.state && res.state.recordsDB) {
+        applyFullStateObject(res.state);
+      }
+      if (eventPayload.type === 'order') {
+        autoRouteNewNumber({
+          date: eventPayload.date,
+          op: eventPayload.op,
+          phone: eventPayload.phone,
+          sourceTag: eventPayload.sourceTag,
+          revenue: eventPayload.revenue,
+          partnerName: eventPayload.partnerName || ''
+        }, true);
+      } else if (eventPayload.type === 'prebook') {
+        addReminderEntry(eventPayload.dayNum, eventPayload.phone, eventPayload.op, eventPayload.name);
+        saveAllState(true);
+      }
+    })
+    .catch(() => {
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'client_or_partner_event',
+          record: eventPayload.fallbackRecord || null,
+          reminder: eventPayload.fallbackReminder || null,
+          partnerItem: eventPayload.fallbackPartnerItem || null
+        })
+      }).catch(() => {});
+    });
+}
+
+// Загрузка свежей общей базы на любое устройство дилера / партнёра
+function pullFromCloudDatabase(showToastMsg = false) {
+  const url = getCloudUrl();
+  if (!url) {
+    if (showToastMsg) toast(t('gsNeedUrl'));
+    return;
+  }
+  if (isCloudSyncing) return;
+  isCloudSyncing = true;
+
+  fetch(url)
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.ok && res.state && Object.keys(res.state).length > 0) {
+        applyFullStateObject(res.state);
+        renderPartnerView();
+        if (isDealerAuthed) {
+          refreshActiveDealerTab();
+        }
+        const statusEl = document.getElementById('gs-status');
+        if (statusEl) {
+          const nowTime = new Date().toTimeString().slice(0, 5);
+          statusEl.innerText = `✅ ${t('gsPulledOk')} (${nowTime})`;
+        }
+        if (showToastMsg) toast(t('gsPulledOk'));
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      isCloudSyncing = false;
+    });
+}
+
+// Автообновление общей базы каждые 10 секунд
+setInterval(() => {
+  checkAutoDateRollover();
+  if (isDealerAuthed || !document.getElementById('partner-view').classList.contains('hidden')) {
+    pullFromCloudDatabase(false);
+  }
+}, 10000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkAutoDateRollover();
+    pullFromCloudDatabase(false);
+  }
+});
+
 function checkAutoDateRollover() {
   const currentToday = isoToday();
   if (currentToday !== lastKnownToday) {
@@ -1718,21 +1833,25 @@ function checkAutoDateRollover() {
   }
 }
 
-setInterval(checkAutoDateRollover, 20000);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) checkAutoDateRollover();
-});
-
 /* ========== УМНОЕ АВТО-РАСПРЕДЕЛЕНИЕ ПО ГЛАВАМ -> ПОСТАВЩИКУ -> ОЧЕРЕДИ ========== */
 function isDuplicateRecord(date, op, phone) {
   const pKey = normalizePhoneKey(phone);
   return recordsDB.some(r => r.date === date && r.op === op && normalizePhoneKey(r.phone) === pKey);
 }
 
-function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
+function autoRouteNewNumber({ date, op, phone, sourceTag, revenue, partnerName }, pushCloud = true) {
   const d = date || isoToday();
 
+  if (partnerName && partnersDB[partnerName]) {
+    const pKey = normalizePhoneKey(phone);
+    const existsP = partnersDB[partnerName].items.some(it => it.date === d && it.op === op && normalizePhoneKey(it.phone) === pKey);
+    if (!existsP) {
+      partnersDB[partnerName].items.push({ id: Date.now() + Math.random(), date: d, op, phone, price: revenue });
+    }
+  }
+
   if (isDuplicateRecord(d, op, phone)) {
+    saveAllState(pushCloud);
     return { duplicate: true };
   }
 
@@ -1756,8 +1875,7 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
         revenue
       };
       recordsDB.push(rec);
-      saveAllState();
-      pushRecordToGoogleSheet(rec);
+      saveAllState(pushCloud);
       return { duplicate: false, assigned: 'head', record: rec };
     }
   }
@@ -1777,8 +1895,7 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
       revenue
     };
     recordsDB.push(rec);
-    saveAllState();
-    pushRecordToGoogleSheet(rec);
+    saveAllState(pushCloud);
     return { duplicate: false, assigned: 'supplier', supplier: activeSupplier.name, record: rec };
   }
 
@@ -1796,8 +1913,7 @@ function autoRouteNewNumber({ date, op, phone, sourceTag, revenue }) {
   if (!waitingQueue[op]) waitingQueue[op] = [];
   waitingQueue[op].push({ id: waitId, date: d, phone, sourceTag, revenue });
   recordsDB.push(rec);
-  saveAllState();
-  pushRecordToGoogleSheet(rec);
+  saveAllState(pushCloud);
   return { duplicate: false, assigned: 'waiting', record: rec };
 }
 
@@ -1829,50 +1945,25 @@ function flushWaitingNumbersIntoHeads(op) {
   });
 
   waitingQueue[op] = remaining;
-  saveAllState();
+  saveAllState(true);
 }
 
 /* ========== GOOGLE ТАБЛИЦА: СИНХРОНИЗАЦИЯ И ИМПОРТ ========== */
 function saveGoogleSheetUrl(val) {
   localStorage.setItem(GSHEET_URL_KEY, val.trim());
   toast(t('gsSavedUrl'));
-}
-
-function pushRecordToGoogleSheet(record) {
-  const url = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
-  if (!url) return;
-  fetch(url, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'add_record', record })
-  }).catch(() => {});
+  pullFromCloudDatabase(true);
 }
 
 function syncAllToGoogleSheet() {
-  saveAllState();
-  const url = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+  saveAllState(true);
+  const url = getCloudUrl();
   if (!url) {
     toast(t('gsNeedUrl'));
     return;
   }
-  fetch(url, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action: 'sync_all',
-      records: recordsDB,
-      suppliers: suppliersDB,
-      partners: partnersDB,
-      heads: headsDB
-    })
-  })
-  .then(() => {
-    document.getElementById('gs-status').innerText = '✅ ' + t('gsSyncedOk');
-    toast(t('gsSyncedOk'));
-  })
-  .catch(() => {});
+  document.getElementById('gs-status').innerText = '✅ ' + t('gsSyncedOk');
+  toast(t('gsSyncedOk'));
 }
 
 function addReminderEntry(dayNum, phone, op, name) {
@@ -2023,14 +2114,8 @@ function handleGoogleSheetImportFile(event) {
 
     if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
       try {
-        const parsed = JSON.parse(text);
-        if (parsed.headsDB) headsDB = parsed.headsDB;
-        if (parsed.suppliersDB) suppliersDB = parsed.suppliersDB;
-        if (parsed.partnersDB) partnersDB = parsed.partnersDB;
-        if (parsed.waitingQueue) waitingQueue = parsed.waitingQueue;
-        if (parsed.remindersByDay) remindersByDay = parsed.remindersByDay;
-        if (parsed.recordsDB) recordsDB = parsed.recordsDB;
-        saveAllState();
+        applyFullStateObject(JSON.parse(text));
+        saveAllState(true);
         clearDateFilter();
         populateReminderDays();
         renderPartnerView();
@@ -2093,7 +2178,7 @@ function handleGoogleSheetImportFile(event) {
 
     event.target.value = '';
     if (importedCount > 0 || skippedDuplicates > 0) {
-      saveAllState();
+      saveAllState(true);
       clearDateFilter();
       populateReminderDays();
       renderPartnerView();
@@ -2128,8 +2213,7 @@ function downloadGoogleSheetFile() {
 }
 
 function downloadFullBackupJson() {
-  const state = { headsDB, suppliersDB, partnersDB, waitingQueue, remindersByDay, recordsDB };
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+  const blob = new Blob([JSON.stringify(getFullStateObject(), null, 2)], { type: 'application/json;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `Маржан_Тариф_резерв_${isoToday()}.json`;
@@ -2160,6 +2244,7 @@ function applyLanguageTexts() {
   document.getElementById('dnav-logout').innerText = t('dnavLogout');
 
   document.getElementById('gs-title').innerText = t('gsTitle');
+  document.getElementById('gs-pull-btn').innerText = t('gsPullBtn');
   document.getElementById('gs-sync-btn').innerText = t('gsSyncBtn');
   document.getElementById('gs-import-btn').innerText = t('gsImportBtn');
   document.getElementById('gs-csv-btn').innerText = t('gsCsvBtn');
@@ -2295,6 +2380,7 @@ function switchView(viewId, btn) {
     btn.classList.add('active');
   }
   if (viewId === 'partner-view') {
+    pullFromCloudDatabase(false);
     renderPartnerView();
   }
 }
@@ -2303,6 +2389,7 @@ function switchView(viewId, btn) {
 function openAuthModal() {
   if (isDealerAuthed) {
     switchView('dealer-view');
+    pullFromCloudDatabase(false);
     return;
   }
   document.getElementById('login-input').value = '';
@@ -2323,6 +2410,7 @@ function loginDealer() {
     switchView('dealer-view');
     setTodayFilter();
     openDealerTab('finance', document.querySelector('#dealer-nav .nav-btn'));
+    pullFromCloudDatabase(true);
   } else {
     document.getElementById('auth-err').innerText = t('authErr');
   }
@@ -2390,10 +2478,18 @@ function submitPrebookClient() {
   if (!phone) { toast(t('toastEnterPhone')); return; }
   if (!name) { toast(t('toastEnterSender')); return; }
 
-  // Сохраняем в Напоминания именно на число окончания тарифа (напр., 25-е),
-  // чтобы 24-го числа дилер увидел его во вкладке Напоминания
+  const entry = { id: Date.now() + Math.random(), phone, op: currentClientOp, name };
   addReminderEntry(endDay, phone, currentClientOp, name);
-  saveAllState();
+  saveAllState(false);
+
+  sendCustomerEventToCloud({
+    type: 'prebook',
+    dayNum: endDay,
+    phone,
+    op: currentClientOp,
+    name,
+    fallbackReminder: { day: endDay, entry }
+  });
 
   const cfg = opsConfig[currentClientOp];
   const tariffName = cfg[lang].title;
@@ -2471,20 +2567,31 @@ function submitClientOrder() {
   const cfg = opsConfig[currentClientOp];
   const tariffName = cfg[lang].title;
   const today = isoToday();
+  const sourceTag = `Клиент (${sender})`;
 
   const res = autoRouteNewNumber({
     date: today,
     op: currentClientOp,
     phone,
-    sourceTag: `Клиент (${sender})`,
+    sourceTag,
     revenue: cfg.sellPrice
-  });
+  }, false);
 
   if (res.duplicate) {
     toast(t('toastDuplicate'));
   } else {
     ensureReminderFromDate(today, phone, currentClientOp, sender);
-    saveAllState();
+    saveAllState(false);
+
+    sendCustomerEventToCloud({
+      type: 'order',
+      date: today,
+      op: currentClientOp,
+      phone,
+      sourceTag,
+      revenue: cfg.sellPrice,
+      fallbackRecord: res.record
+    });
   }
 
   const msg = lang === 'kk'
@@ -2549,22 +2656,35 @@ function submitPartnerOrder() {
   const partner = partnersDB[name];
   const price = partner.prices[currentPartnerOp] || 2200;
   const today = isoToday();
+  const sourceTag = `Партнёр: ${name}`;
 
   const res = autoRouteNewNumber({
     date: today,
     op: currentPartnerOp,
     phone,
-    sourceTag: `Партнёр: ${name}`,
-    revenue: price
-  });
+    sourceTag,
+    revenue: price,
+    partnerName: name
+  }, false);
 
   if (res.duplicate) {
     toast(t('toastDuplicate'));
     return;
   }
 
-  partner.items.push({ id: Date.now(), date: today, op: currentPartnerOp, phone, price });
-  saveAllState();
+  const pItem = { id: Date.now(), date: today, op: currentPartnerOp, phone, price };
+
+  sendCustomerEventToCloud({
+    type: 'order',
+    date: today,
+    op: currentPartnerOp,
+    phone,
+    sourceTag,
+    revenue: price,
+    partnerName: name,
+    fallbackRecord: res.record,
+    fallbackPartnerItem: { partnerName: name, item: pItem }
+  });
 
   const msg = lang === 'kk'
     ? `Партнёр (${name}) • Маржан Тариф:\nОператор: ${currentPartnerOp}\nНөмір: ${phone}\nБағасы: ${price} ₸`
@@ -2710,7 +2830,7 @@ function saveManualFinanceRecord() {
       };
     }
     editingRecordId = null;
-    saveAllState();
+    saveAllState(true);
   } else {
     if (customHead) {
       if (isDuplicateRecord(date, op, phone)) {
@@ -2728,10 +2848,9 @@ function saveManualFinanceRecord() {
       };
       recordsDB.push(rec);
       ensureReminderFromDate(date, phone, op);
-      saveAllState();
-      pushRecordToGoogleSheet(rec);
+      saveAllState(true);
     } else {
-      const res = autoRouteNewNumber({ date, op, phone, sourceTag: '', revenue });
+      const res = autoRouteNewNumber({ date, op, phone, sourceTag: '', revenue }, true);
       if (res.duplicate) {
         toast(t('toastDuplicate'));
         return;
@@ -2758,7 +2877,7 @@ function editFinanceRecord(id) {
 
 function deleteFinanceRecord(id) {
   recordsDB = recordsDB.filter(r => r.id !== id);
-  saveAllState();
+  saveAllState(true);
   renderFinanceTab();
   toast(t('toastDeleted'));
 }
@@ -2772,7 +2891,7 @@ function clearManualFinanceForm() {
   document.getElementById('m-rev').value = '';
 }
 
-/* ========== НАПОМИНАНИЯ (БУДУЩИЙ ДЕНЬ: СЕГОДНЯ 4-Е -> ПОКАЗЫВАЕМ 5-Е) ========== */
+/* ========== НАПОМИНАНИЯ ========== */
 function populateReminderDays() {
   const sel = document.getElementById('rem-day-select');
   const prev = sel.value || tomorrowReminderDay();
@@ -2825,7 +2944,7 @@ function addManualReminder() {
   if (!phone) { toast(t('toastEnterPhone')); return; }
 
   addReminderEntry(day, phone, op, '');
-  saveAllState();
+  saveAllState(true);
   document.getElementById('rem-add-phone').value = '';
   renderRemindersPage();
   toast(t('toastAdded'));
@@ -2833,7 +2952,7 @@ function addManualReminder() {
 
 function deleteReminder(day, id) {
   remindersByDay[day] = (remindersByDay[day] || []).filter(x => x.id !== id);
-  saveAllState();
+  saveAllState(true);
   renderRemindersPage();
 }
 
@@ -2967,7 +3086,7 @@ function renderOperatorTab() {
 
 function removeWaitingItem(op, idx) {
   waitingQueue[op].splice(idx, 1);
-  saveAllState();
+  saveAllState(true);
   renderOperatorTab();
 }
 
@@ -2991,7 +3110,7 @@ function saveHeadManual() {
 
   flushWaitingNumbersIntoHeads(currentDealerOp);
 
-  saveAllState();
+  saveAllState(true);
   document.getElementById('h-phone').value = '';
   renderOperatorTab();
   toast(t('toastSaved'));
@@ -3007,7 +3126,7 @@ function editHead(idx) {
 
 function deleteHead(idx) {
   headsDB[currentDealerOp].splice(idx, 1);
-  saveAllState();
+  saveAllState(true);
   renderOperatorTab();
   toast(t('toastDeleted'));
 }
@@ -3040,8 +3159,7 @@ function addMemberToHead(hIdx) {
   };
   recordsDB.push(rec);
   ensureReminderFromDate(activeDate, phone, currentDealerOp);
-  saveAllState();
-  pushRecordToGoogleSheet(rec);
+  saveAllState(true);
 
   renderOperatorTab();
   toast(t('toastAdded'));
@@ -3049,7 +3167,7 @@ function addMemberToHead(hIdx) {
 
 function removeMemberFromHead(hIdx, mIdx) {
   headsDB[currentDealerOp][hIdx].members.splice(mIdx, 1);
-  saveAllState();
+  saveAllState(true);
   renderOperatorTab();
 }
 
@@ -3064,7 +3182,7 @@ function addSupplier() {
     opPrices: { Tele2: 2100, Activ: 2300, Altel: 2200, Beeline: 2500 },
     items: []
   });
-  saveAllState();
+  saveAllState(true);
   document.getElementById('new-sup-name').value = '';
   renderSuppliersTab();
   toast(t('toastAdded'));
@@ -3075,7 +3193,7 @@ function updateSupplierPrice(sIdx, op) {
   const val = Number(inp.value);
   if (!val || val < 0) return;
   suppliersDB[sIdx].opPrices[op] = val;
-  saveAllState();
+  saveAllState(true);
   toast(t('toastSaved'));
 }
 
@@ -3141,7 +3259,7 @@ function renderSuppliersTab() {
 
 function toggleSupOp(sIdx, op, val) {
   suppliersDB[sIdx].enabledOps[op] = val;
-  saveAllState();
+  saveAllState(true);
   renderSuppliersTab();
 }
 
@@ -3171,8 +3289,7 @@ function addSupItem(sIdx, op) {
   };
   recordsDB.push(rec);
   ensureReminderFromDate(activeDate, phone, op);
-  saveAllState();
-  pushRecordToGoogleSheet(rec);
+  saveAllState(true);
 
   renderSuppliersTab();
   toast(t('toastAdded'));
@@ -3180,13 +3297,13 @@ function addSupItem(sIdx, op) {
 
 function deleteSupItem(sIdx, id) {
   suppliersDB[sIdx].items = suppliersDB[sIdx].items.filter(x => x.id !== id);
-  saveAllState();
+  saveAllState(true);
   renderSuppliersTab();
 }
 
 function deleteSupplier(sIdx) {
   suppliersDB.splice(sIdx, 1);
-  saveAllState();
+  saveAllState(true);
   renderSuppliersTab();
 }
 
@@ -3195,7 +3312,7 @@ function addPartnerItem() {
   const name = document.getElementById('new-p-name').value.trim();
   if (!name || partnersDB[name]) return;
   partnersDB[name] = { prices: { Tele2: 2200, Activ: 2400, Altel: 2300, Beeline: 2600 }, items: [] };
-  saveAllState();
+  saveAllState(true);
   document.getElementById('new-p-name').value = '';
   renderPartnersAdminTab();
   renderPartnerView();
@@ -3208,7 +3325,7 @@ function savePartnerPrice() {
   const val = Number(document.getElementById('p-price-val').value);
   if (!name || !val) return;
   partnersDB[name].prices[op] = val;
-  saveAllState();
+  saveAllState(true);
   document.getElementById('p-price-val').value = '';
   renderPartnersAdminTab();
   toast(t('toastSaved'));
@@ -3229,16 +3346,14 @@ function manualAddPartnerNumber() {
     op,
     phone,
     sourceTag: `Партнёр: ${name}`,
-    revenue: price
-  });
+    revenue: price,
+    partnerName: name
+  }, true);
 
   if (res.duplicate) {
     toast(t('toastDuplicate'));
     return;
   }
-
-  partner.items.push({ id: Date.now(), date: activeDate, op, phone, price });
-  saveAllState();
 
   document.getElementById('p-add-phone').value = '';
   renderPartnersAdminTab();
@@ -3323,13 +3438,13 @@ function renderStatsTab() {
   }).join('');
 }
 
-// Инициализация при запуске
+// Инициализация при запуске + загрузка общей базы из облака
 loadAllState();
-saveAllState();
 document.getElementById('m-date').value = isoToday();
 populateClientPrebookDays();
 populateReminderDays();
 applyLanguageTexts();
+pullFromCloudDatabase(false);
 </script>
 </body>
 </html>
