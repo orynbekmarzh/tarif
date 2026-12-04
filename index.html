@@ -1723,45 +1723,22 @@ function pushFullStateToCloud(state) {
   }).catch(() => {});
 }
 
-// Отправка заявки клиента или партнёра с ЛЮБОГО устройства в общую облачную базу
-function sendCustomerEventToCloud(eventPayload) {
+// Автоматическая отправка новой заявки клиента или партнёра в Apps Script (action: "new_submission")
+function sendSubmissionToCloud(payload) {
   const url = getCloudUrl();
   if (!url) return;
-  fetch(url)
-    .then(r => r.json())
-    .then(res => {
-      if (res && res.ok && res.state && res.state.recordsDB) {
-        applyFullStateObject(res.state);
-      }
-      if (eventPayload.type === 'order') {
-        autoRouteNewNumber({
-          date: eventPayload.date,
-          op: eventPayload.op,
-          phone: eventPayload.phone,
-          sourceTag: eventPayload.sourceTag,
-          revenue: eventPayload.revenue,
-          partnerName: eventPayload.partnerName || ''
-        }, true);
-      } else if (eventPayload.type === 'prebook') {
-        addReminderEntry(eventPayload.dayNum, eventPayload.phone, eventPayload.op, eventPayload.name);
-        saveAllState(true);
-      }
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: 'new_submission' }, payload))
+  })
+    .then(() => {
+      setTimeout(() => pullFromCloudDatabase(false), 1200);
     })
-    .catch(() => {
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'client_or_partner_event',
-          record: eventPayload.fallbackRecord || null,
-          reminder: eventPayload.fallbackReminder || null,
-          partnerItem: eventPayload.fallbackPartnerItem || null
-        })
-      }).catch(() => {});
-    });
+    .catch(() => {});
 }
 
-// Загрузка свежей общей базы на любое устройство дилера / партнёра
+// Загрузка свежей общей базы на устройство дилера / партнёра
 function pullFromCloudDatabase(showToastMsg = false) {
   const url = getCloudUrl();
   if (!url) {
@@ -2480,17 +2457,15 @@ function submitPrebookClient() {
   if (!phone) { toast(t('toastEnterPhone')); return; }
   if (!name) { toast(t('toastEnterSender')); return; }
 
-  const entry = { id: Date.now() + Math.random(), phone, op: currentClientOp, name };
   addReminderEntry(endDay, phone, currentClientOp, name);
   saveAllState(false);
 
-  sendCustomerEventToCloud({
-    type: 'prebook',
+  sendSubmissionToCloud({
+    subType: 'prebook',
     dayNum: endDay,
-    phone,
+    phone: phone,
     op: currentClientOp,
-    name,
-    fallbackReminder: { day: endDay, entry }
+    name: name
   });
 
   const cfg = opsConfig[currentClientOp];
@@ -2585,14 +2560,15 @@ function submitClientOrder() {
     ensureReminderFromDate(today, phone, currentClientOp, sender);
     saveAllState(false);
 
-    sendCustomerEventToCloud({
-      type: 'order',
+    sendSubmissionToCloud({
+      subType: 'order',
       date: today,
       op: currentClientOp,
-      phone,
-      sourceTag,
+      phone: phone,
+      senderName: sender,
+      sourceTag: sourceTag,
       revenue: cfg.sellPrice,
-      fallbackRecord: res.record
+      defaultCost: cfg.defaultUnitCost
     });
   }
 
@@ -2657,6 +2633,7 @@ function submitPartnerOrder() {
 
   const partner = partnersDB[name];
   const price = partner.prices[currentPartnerOp] || 2200;
+  const cfg = opsConfig[currentPartnerOp];
   const today = isoToday();
   const sourceTag = `Партнёр: ${name}`;
 
@@ -2674,18 +2651,15 @@ function submitPartnerOrder() {
     return;
   }
 
-  const pItem = { id: Date.now(), date: today, op: currentPartnerOp, phone, price };
-
-  sendCustomerEventToCloud({
-    type: 'order',
+  sendSubmissionToCloud({
+    subType: 'order',
     date: today,
     op: currentPartnerOp,
-    phone,
-    sourceTag,
+    phone: phone,
+    sourceTag: sourceTag,
     revenue: price,
-    partnerName: name,
-    fallbackRecord: res.record,
-    fallbackPartnerItem: { partnerName: name, item: pItem }
+    defaultCost: cfg ? cfg.defaultUnitCost : 1600,
+    partnerName: name
   });
 
   const msg = lang === 'kk'
