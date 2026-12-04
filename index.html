@@ -1097,7 +1097,7 @@ th { background: var(--pink-light); color: var(--pink-accent); }
 <div id="toast"></div>
 
 <script>
-const SHARED_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxMXXtPJxCqL1XmX78RwCjZKdyCUOCnqMJw6NhCWc-ncwgRrNGkFP13IVCf1CvsFRKx/exec';
+const SHARED_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx2Xcse-u_kwY5ox17QLpF5C4jjN7rGTfEckWQnZ_AJbgRDsPA7wErv6EmCw0FLjKSG/exec';
 
 const DEALER_LOGIN = 'marzhan_dealer';
 const DEALER_PASS = 'Pink2026!';
@@ -1109,9 +1109,9 @@ const STORAGE_KEY = 'marjan_tarif_db_v3';
 const GSHEET_URL_KEY = 'marjan_tarif_gsheet_url';
 
 function getCloudUrl() {
+  if (SHARED_CLOUD_URL && SHARED_CLOUD_URL.startsWith('http')) return SHARED_CLOUD_URL.trim();
   const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
   if (saved && saved.startsWith('http')) return saved;
-  if (SHARED_CLOUD_URL && SHARED_CLOUD_URL.startsWith('http')) return SHARED_CLOUD_URL.trim();
   return '';
 }
 
@@ -1706,8 +1706,10 @@ function loadAllState() {
     if (raw) {
       applyFullStateObject(JSON.parse(raw));
     }
+    const cloudUrl = getCloudUrl();
+    if (cloudUrl) localStorage.setItem(GSHEET_URL_KEY, cloudUrl);
     const urlInput = document.getElementById('gs-webhook-url');
-    if (urlInput) urlInput.value = getCloudUrl();
+    if (urlInput) urlInput.value = cloudUrl;
   } catch (e) {}
 }
 
